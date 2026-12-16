@@ -1,0 +1,88 @@
+# Fazenda Vista da Serra: site
+
+Landing page da Fazenda Vista da Serra (eventos e hospedagem em Igarapé – MG). Site estático feito com [Astro](https://astro.build), sem banco de dados e sem servidor próprio.
+
+## Requisitos
+- Node.js 22 ou mais novo (`.nvmrc`)
+- Google Chrome instalado (usado pelos testes de navegador)
+
+## Rodar no computador
+```bash
+npm ci
+cp .env.example .env          # no Windows: copy .env.example .env
+# edite .env: SITE_URL=http://localhost:4321 e SITE_ENV=development
+npm run dev                   # http://localhost:4321
+```
+
+## Variáveis de ambiente
+| Variável | Obrigatória | Exemplo | Para que serve |
+|---|---|---|---|
+| `SITE_URL` | Sim, no build | `https://fazendavistadaserra.com.br` | Endereço canônico, Open Graph, sitemap e robots.txt. Precisa ser https (exceto localhost). |
+| `SITE_ENV` | Não (padrão `development`) | `production` | Fora de `production`, o site recebe `noindex` e o robots.txt bloqueia buscadores (homologação não aparece no Google). |
+
+O build falha com mensagem clara se `SITE_URL` faltar ou for inválida. O site **não usa nenhuma chave secreta**.
+
+## Verificar tudo antes de publicar
+```bash
+npm run verify
+```
+Roda, em ordem: lint, verificação de tipos, testes unitários, varredura de segredos, build de teste e testes de navegador (funcionais, segurança e acessibilidade, em desktop e celular).
+
+Medir performance (opcional):
+```bash
+npm run build:teste && npm run preview
+npx lighthouse http://localhost:4321/ --view
+```
+
+## Trocar as imagens ilustrativas pelas fotos reais
+1. Coloque as fotos (JPG, PNG ou WebP, de preferência com 1.800 px ou mais de largura) em `src/assets/galeria/`.
+2. Em `src/content/galeria.ts`, liste cada arquivo com um `alt` que descreva a foto (ex.: "Cerimônia ao ar livre com a Pedra Grande ao fundo") e **sem** `exemplo: true`.
+3. Para a foto principal e a do "Sobre nós", substitua `src/assets/hero-exemplo.jpg` e `src/assets/sobre-exemplo.jpg`, atualize o `alt` em `src/pages/index.astro` e mude `heroExemplo`/`sobreExemplo` para `false`.
+4. Substitua `public/og-image.jpg` (1200×630) por uma foto real: é a imagem que aparece ao compartilhar o link no WhatsApp.
+5. Apague os arquivos `exemplo-*.jpg` que não forem mais usados.
+
+O build converte tudo para AVIF/WebP em vários tamanhos automaticamente.
+
+## Editar textos e contatos
+Tudo fica em `src/content/site.ts`: WhatsApp, Instagram, Airbnb, lista de eventos e capacidade. Campos vazios (e-mail, razão social, CNPJ) não aparecem no site até serem preenchidos.
+
+## Publicar (Cloudflare Pages, grátis e sem marca d'água)
+1. Envie o repositório para o GitHub (privado ou público).
+2. No painel da Cloudflare: **Workers & Pages > Create > Pages > Connect to Git**, escolha o repositório.
+3. Configuração do build:
+   - Framework preset: `Astro`
+   - Build command: `npm run build`
+   - Build output directory: `dist`
+4. Em **Settings > Environment variables**:
+   - **Production**: `SITE_URL=https://SEU-DOMINIO` e `SITE_ENV=production`
+   - **Preview** (homologação): `SITE_URL=https://SEU-PROJETO.pages.dev` e `SITE_ENV=preview`
+5. Domínio próprio (opcional): **Custom domains > Set up a domain**. A Cloudflare emite o certificado HTTPS sozinha. Em **SSL/TLS > Edge Certificates**, ative **Always Use HTTPS**.
+
+Ambientes: `development` (seu computador), `preview`/homologação (cada branch ou pull request vira uma URL `*.pages.dev` com `noindex`) e `production` (branch `main`).
+
+Os cabeçalhos de segurança (CSP, HSTS etc.) estão em `public/_headers` e são aplicados automaticamente. O mesmo arquivo funciona na Netlify, se preferir.
+
+> Por que não a Vercel? O plano gratuito (Hobby) da Vercel proíbe uso comercial nos termos de uso. Cloudflare Pages e Netlify permitem.
+
+## Backup e restauração
+Não há banco de dados: o site inteiro é o código deste repositório.
+- **Backup:** o repositório no GitHub (e qualquer clone) já é o backup completo. Mantenha também uma cópia das fotos originais em alta resolução.
+- **Restaurar uma versão anterior publicada:** Cloudflare Pages > Deployments > escolha a versão > **Rollback to this deployment** (leva segundos).
+- **Restaurar do zero:** `git clone`, `npm ci`, configure `.env` e `npm run build`. A pasta `dist/` pode ser publicada em qualquer hospedagem estática.
+
+Teste de restauração feito em 15/12/2026: `rm -rf node_modules dist && npm ci && npm run verify` reconstruiu e validou o site sem erros.
+
+## Estrutura
+```
+src/
+  content/      textos, contatos e lista de fotos (edite aqui)
+  components/   seções e partes da página
+  lib/          lógica pura (formatação, validação), com testes unitários
+  scripts/      consentimento de cookies (mapa)
+  styles/       design tokens e estilos globais
+  pages/        rotas: /, /privacidade/, /termos/, 404, sitemap.xml, robots.txt
+public/_headers cabeçalhos de segurança e cache
+scripts/        servidor local de homologação e gerador das imagens ilustrativas
+tests/          unit (Vitest) e e2e (Playwright + axe-core)
+docs/           plano, resposta a incidentes
+```
