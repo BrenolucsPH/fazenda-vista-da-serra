@@ -45,21 +45,26 @@ test.describe("Página inicial", () => {
 
 test.describe("Galeria", () => {
   test("fotos extras só são baixadas quando pedidas (carregamento sob demanda)", async ({ page }) => {
-    const pedidas: string[] = [];
-    page.on("request", (r) => pedidas.push(r.url()));
+    const imagens: string[] = [];
+    page.on("request", (r) => {
+      if (r.resourceType() === "image") imagens.push(r.url());
+    });
     await page.goto("/");
     const grade = page.locator("[data-grade]");
     await grade.scrollIntoViewIfNeeded();
     await expect(grade.locator("li")).toHaveCount(6);
+    // As fotos extras ficam num <template>: não existem no DOM e não são baixadas.
+    await expect(page.locator("template[data-bloco]")).toHaveCount(1);
     await page.waitForLoadState("networkidle");
-    expect(pedidas.filter((u) => /exemplo-(0[7-9]|1[0-2])\./.test(u))).toHaveLength(0);
+    const antes = imagens.length;
 
     await page.getByRole("button", { name: "Mostrar mais fotos" }).click();
-    await expect(grade.locator("li")).toHaveCount(12);
-    await expect(page.locator("[data-contagem]")).toHaveText("Mostrando 12 de 12 fotos");
+    await expect(grade.locator("li")).toHaveCount(8);
+    await expect(page.locator("[data-contagem]")).toHaveText("Mostrando 8 de 8 fotos");
     await expect(page.getByRole("button", { name: "Mostrar mais fotos" })).toBeHidden();
     await expect(grade.locator("li").nth(6).locator("a")).toBeFocused();
-    await expect.poll(() => pedidas.filter((u) => /exemplo-(0[7-9]|1[0-2])\./.test(u)).length).toBeGreaterThan(0);
+    await expect.poll(() => imagens.length).toBeGreaterThan(antes);
+    await expect(grade.locator("li").nth(6).locator("a.foto")).toHaveClass(/carregada/);
   });
 
   test("ampliação abre, navega pelo teclado e devolve o foco", async ({ page }) => {
@@ -81,7 +86,7 @@ test.describe("Galeria", () => {
   });
 
   test("foto que falha mostra estado de erro em vez de quebrar", async ({ page }) => {
-    await page.route(/exemplo-01\./, (r) => r.abort());
+    await page.route(/deck-vista-pedra-grande\./, (r) => r.abort());
     await page.goto("/#fotos");
     const foto = page.locator("[data-grade] a.foto").first();
     await expect(foto).toHaveClass(/com-falha/);

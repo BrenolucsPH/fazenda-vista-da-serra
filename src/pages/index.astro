@@ -5,11 +5,9 @@ import Galeria from "../components/Galeria.astro";
 import Contato from "../components/Contato.astro";
 import Icone from "../components/Icone.astro";
 import { site } from "../content/site";
-import heroImg from "../assets/hero-exemplo.jpg";
-import sobreImg from "../assets/sobre-exemplo.jpg";
-// Ao trocar pelas fotos reais, mude para false (DES-24).
-const heroExemplo = true;
-const sobreExemplo = true;
+// Fotos do Instagram oficial, uso autorizado pelo proprietário (ver LICENSES.md).
+import heroImg from "../assets/abertura.jpg";
+import sobreImg from "../assets/sobre.jpg";
 ---
 <Base
   titulo="Início"
@@ -30,14 +28,14 @@ const sobreExemplo = true;
           <Picture
             src={heroImg}
             formats={["avif", "webp"]}
-            widths={[480, 720, 960, 1280, 1600]}
-            sizes="(min-width: 56rem) 55vw, 100vw"
-            alt="Ilustração de serras em camadas ao amanhecer, usada como exemplo até a foto real da fazenda ser adicionada"
+            widths={[480, 720, 960, 1080]}
+            sizes="(min-width: 72rem) 37rem, (min-width: 56rem) 50vw, calc(100vw - 2rem)"
+            quality={60}
+            alt="Corredor de cerimônia ladeado por flores brancas até o altar, com a Serra da Pedra Grande ao fundo"
             loading="eager"
             fetchpriority="high"
           />
         </div>
-        {heroExemplo && <figcaption>Imagem ilustrativa</figcaption>}
       </figure>
     </div>
   </section>
@@ -101,13 +99,13 @@ const sobreExemplo = true;
             src={sobreImg}
             formats={["avif", "webp"]}
             widths={[400, 640, 900]}
-            sizes="(min-width: 56rem) 26rem, 92vw"
-            alt="Ilustração de serras em camadas, usada como exemplo até a foto real ser adicionada"
+            sizes="(min-width: 56rem) 26rem, min(26rem, calc(100vw - 2rem))"
+            quality={60}
+            alt="Paredão de rocha da Serra da Pedra Grande acima da mata, em dia de sol"
             loading="lazy"
             decoding="async"
           />
         </div>
-        {sobreExemplo && <figcaption>Imagem ilustrativa</figcaption>}
       </figure>
     </div>
   </section>
@@ -155,11 +153,7 @@ const sobreExemplo = true;
     height: 100%;
     object-fit: cover;
   }
-  figcaption {
-    margin-top: var(--e-2);
-    font-size: var(--t-1);
-    color: var(--n-600);
-  }
+
   /* No celular a foto vem primeiro: o local é o que o visitante quer ver. */
   .hero-foto {
     order: -1;

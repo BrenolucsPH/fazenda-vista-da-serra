@@ -16,8 +16,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "secrets": "secretlint \"**/*\"",
-    "verify": "npm run lint && npm run check && npm run test && npm run secrets && npm run build:teste && npm run test:e2e",
-    "placeholders": "node scripts/gerar-fotos-exemplo.mjs"
+    "verify": "npm run lint && npm run check && npm run test && npm run secrets && npm run build:teste && npm run test:e2e"
   },
   "dependencies": {
     "@fontsource/alegreya": "^5.3.1",

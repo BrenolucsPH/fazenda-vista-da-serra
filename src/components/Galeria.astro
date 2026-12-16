@@ -7,14 +7,15 @@ import { site } from "../content/site";
 const fotos = carregarFotos();
 const temExemplo = fotos.some((f) => f.exemplo);
 
-// Versões grandes para a ampliação (PERF-01: WebP + srcset).
+// Versões grandes para a ampliação (PERF-01: WebP + srcset), nunca maiores que o original.
 const ampliadas = await Promise.all(
   fotos.map(async (f) => {
+    const original = f.imagem.width;
     const [media, grande] = await Promise.all([
-      getImage({ src: f.imagem, width: 960, format: "webp" }),
-      getImage({ src: f.imagem, width: 1600, format: "webp" }),
+      getImage({ src: f.imagem, width: Math.min(720, original), format: "webp" }),
+      getImage({ src: f.imagem, width: original, format: "webp" }),
     ]);
-    return { href: grande.src, srcset: `${media.src} 960w, ${grande.src} 1600w` };
+    return { href: grande.src, srcset: `${media.src} ${Math.min(720, original)}w, ${grande.src} ${original}w` };
   }),
 );
 
@@ -22,8 +23,11 @@ const itens = fotos.map((f, i) => ({ ...f, ...ampliadas[i]!, indice: i }));
 const iniciais = itens.slice(0, FOTOS_POR_BLOCO);
 const blocos: (typeof itens)[] = [];
 for (let i = FOTOS_POR_BLOCO; i < itens.length; i += FOTOS_POR_BLOCO) blocos.push(itens.slice(i, i + FOTOS_POR_BLOCO));
-const larguras = [320, 480, 640, 960];
-const tamanhos = "(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 92vw";
+const larguras = [320, 480, 720, 960];
+// Miniaturas recortadas em 3:2 no build: o navegador baixa só os pixels que aparecem.
+const posicao = { alto: "top", centro: "centre", baixo: "bottom" } as const;
+// Largura real exibida (container menos margens), para o navegador não baixar uma versão maior que a necessária.
+const tamanhos = "(min-width: 72rem) 21rem, (min-width: 64rem) calc((100vw - 6rem) / 3), (min-width: 48rem) calc((100vw - 5rem) / 2), (min-width: 40rem) calc((100vw - 3rem) / 2), calc(100vw - 2rem)";
 ---
 <section class="secao" id="fotos" aria-labelledby="fotos-titulo">
   <div class="container">
@@ -47,7 +51,7 @@ const tamanhos = "(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 92vw";
             {iniciais.map((f) => (
               <li>
                 <a class="foto skeleton" href={f.href} data-indice={f.indice} data-srcset={f.srcset} data-alt={f.alt}>
-                  <Picture src={f.imagem} formats={["avif", "webp"]} widths={larguras} sizes={tamanhos} alt={f.alt} loading="lazy" decoding="async" />
+                  <Picture src={f.imagem} formats={["avif", "webp"]} width={960} height={640} fit="cover" position={posicao[f.foco ?? "centro"]} widths={larguras} sizes={tamanhos} quality={60} alt={f.alt} loading="lazy" decoding="async" />
                   <span class="falha">Não foi possível carregar esta foto.</span>
                 </a>
               </li>
@@ -58,7 +62,7 @@ const tamanhos = "(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 92vw";
               {bloco.map((f) => (
                 <li>
                   <a class="foto skeleton" href={f.href} data-indice={f.indice} data-srcset={f.srcset} data-alt={f.alt}>
-                    <Picture src={f.imagem} formats={["avif", "webp"]} widths={larguras} sizes={tamanhos} alt={f.alt} loading="lazy" decoding="async" />
+                    <Picture src={f.imagem} formats={["avif", "webp"]} width={960} height={640} fit="cover" position={posicao[f.foco ?? "centro"]} widths={larguras} sizes={tamanhos} quality={60} alt={f.alt} loading="lazy" decoding="async" />
                     <span class="falha">Não foi possível carregar esta foto.</span>
                   </a>
                 </li>
@@ -153,7 +157,7 @@ const tamanhos = "(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 92vw";
       moldura.classList.remove("carregada", "com-falha");
       img.removeAttribute("src");
       img.srcset = link.dataset["srcset"] ?? "";
-      img.sizes = "(min-width: 64rem) 60rem, 100vw";
+      img.sizes = "(min-width: 40rem) 36rem, 100vw";
       img.src = link.href;
       img.alt = link.dataset["alt"] ?? "";
       posicao.textContent = `Foto ${atual + 1} de ${lista.length}`;
@@ -262,7 +266,7 @@ const tamanhos = "(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 92vw";
   }
 
   .ampliacao {
-    width: min(64rem, 100%);
+    width: min(48rem, 100%);
     max-height: 100dvh;
     padding: 0;
     border: 0;
@@ -272,14 +276,19 @@ const tamanhos = "(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 92vw";
   .ampliacao::backdrop {
     background: rgb(26 31 27 / 0.92);
   }
+  /* A ampliação mostra a foto inteira (vertical ou horizontal) sem cortar. */
   .moldura {
-    aspect-ratio: 3 / 2;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: min(60vh, 30rem);
     background-color: var(--n-700);
   }
   .moldura img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: calc(100dvh - 4.5rem);
   }
   .controles {
     display: flex;
