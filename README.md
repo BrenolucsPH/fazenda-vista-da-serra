@@ -58,23 +58,28 @@ O build converte tudo para AVIF/WebP em vários tamanhos e recorta as miniaturas
 ## Editar textos e contatos
 Tudo fica em `src/content/site.ts`: WhatsApp, Instagram, Airbnb, lista de eventos e capacidade. Campos vazios (e-mail, razão social, CNPJ) não aparecem no site até serem preenchidos.
 
-## Publicar (Cloudflare Pages, grátis e sem marca d'água)
-1. Envie o repositório para o GitHub (privado ou público).
-2. No painel da Cloudflare: **Workers & Pages > Create > Pages > Connect to Git**, escolha o repositório.
-3. Configuração do build:
-   - Framework preset: `Astro`
-   - Build command: `npm run build`
-   - Build output directory: `dist`
-4. Em **Settings > Environment variables**:
-   - **Production**: `SITE_URL=https://SEU-DOMINIO` e `SITE_ENV=production`
-   - **Preview** (homologação): `SITE_URL=https://SEU-PROJETO.pages.dev` e `SITE_ENV=preview`
-5. Domínio próprio (opcional): **Custom domains > Set up a domain**. A Cloudflare emite o certificado HTTPS sozinha. Em **SSL/TLS > Edge Certificates**, ative **Always Use HTTPS**.
+## Publicar (Cloudflare Workers, grátis e sem marca d'água)
+Endereço atual: https://fazenda-vista-da-serra.brenolucascostacosta.workers.dev
 
-Ambientes: `development` (seu computador), `preview`/homologação (cada branch ou pull request vira uma URL `*.pages.dev` com `noindex`) e `production` (branch `main`).
+O site é publicado como arquivos estáticos no Cloudflare Workers (`wrangler.jsonc`), sem código de servidor. O `_headers` dentro de `dist/` aplica os cabeçalhos de segurança, e a página 404 é servida com status 404.
 
-Os cabeçalhos de segurança (CSP, HSTS etc.) estão em `public/_headers` e são aplicados automaticamente. O mesmo arquivo funciona na Netlify, se preferir.
+```bash
+npx wrangler login     # uma vez, abre o navegador
+rm -rf dist
+SITE_URL=https://fazenda-vista-da-serra.brenolucascostacosta.workers.dev SITE_ENV=production npm run build
+npx wrangler deploy
+```
 
-> Por que não a Vercel? O plano gratuito (Hobby) da Vercel proíbe uso comercial nos termos de uso. Cloudflare Pages e Netlify permitem.
+Sempre apague `dist/` antes do build de produção. Se o Wrangler oferecer "configurar o projeto automaticamente", recuse: ele instala um adaptador de servidor que este site não precisa.
+
+Domínio próprio: no painel da Cloudflare, em Workers & Pages > fazenda-vista-da-serra > Settings > Domains & Routes, adicione o domínio e troque o `SITE_URL` do build. Para não expor parte do seu e-mail no endereço `workers.dev`, você pode mudar o subdomínio da conta em Workers & Pages > Account details.
+
+Verificar o site publicado:
+```bash
+BASE_URL=https://fazenda-vista-da-serra.brenolucascostacosta.workers.dev npx playwright test seguranca --project=desktop
+```
+
+> Por que não a Vercel? O plano gratuito (Hobby) da Vercel proíbe uso comercial nos termos de uso.
 
 ## Backup e restauração
 Não há banco de dados: o site inteiro é o código deste repositório.
