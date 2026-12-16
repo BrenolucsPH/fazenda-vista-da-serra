@@ -29,9 +29,10 @@ const ano = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", ye
 
 <style>
   .rodape {
-    background: var(--cor-marca);
-    color: var(--n-200);
-    padding-block: var(--e-12) var(--e-8);
+    background: var(--n-0);
+    border-top: var(--linha);
+    color: var(--n-600);
+    padding-block: var(--e-16) var(--e-8);
     font-size: var(--t-1);
   }
   .grade {
@@ -41,29 +42,43 @@ const ano = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", ye
   @media (min-width: 48rem) {
     .grade {
       grid-template-columns: 1fr auto;
+      align-items: end;
     }
   }
   .nome {
     font-family: var(--fonte-titulo);
-    font-size: var(--t-3);
-    color: var(--n-50);
-    margin-bottom: var(--e-2);
+    font-size: var(--t-4);
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    color: var(--n-900);
+    margin-bottom: var(--e-3);
   }
   ul {
     list-style: none;
     display: grid;
-    gap: 0;
+  }
+  @media (min-width: 48rem) {
+    ul {
+      grid-template-columns: repeat(2, auto);
+      column-gap: var(--e-8);
+    }
   }
   a {
-    color: var(--n-50);
+    color: var(--n-900);
     display: inline-flex;
     align-items: center;
     min-height: var(--alvo-min);
+    text-decoration: none;
+    background: linear-gradient(currentColor, currentColor) 0 calc(50% + 0.75em) / 0% 1px no-repeat;
+    transition: background-size var(--medio) var(--suave);
+  }
+  a:hover,
+  a:focus-visible {
+    background-size: 100% 1px;
   }
   .copy {
-    margin-top: var(--e-8);
-    padding-top: var(--e-4);
-    border-top: 1px solid rgb(246 247 245 / 0.25);
-    color: var(--n-300);
+    margin-top: var(--e-12);
+    padding-top: var(--e-5);
+    border-top: var(--linha);
   }
 </style>

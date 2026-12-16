@@ -9,7 +9,8 @@ const telefone = formatarTelefoneBR(site.contato.whatsapp);
 ---
 <section class="secao" id="contato" aria-labelledby="contato-titulo">
   <div class="container grade">
-    <div>
+    <!-- Cartão pêssego: a única superfície colorida da página (referência: uma por página). -->
+    <div class="cartao-pessego revela">
       <div class="cabecalho-secao">
         <h2 id="contato-titulo">Peça um orçamento</h2>
         <p>Conte o que você está planejando. A mensagem é montada aqui e enviada pelo seu WhatsApp. Leva menos de 1 minuto.</p>
@@ -73,7 +74,7 @@ const telefone = formatarTelefoneBR(site.contato.whatsapp);
       </form>
     </div>
 
-    <aside class="canais" aria-labelledby="canais-titulo">
+    <aside class="canais revela" aria-labelledby="canais-titulo">
       <h3 id="canais-titulo">Outros canais</h3>
       <dl>
         <div>
@@ -188,18 +189,40 @@ const telefone = formatarTelefoneBR(site.contato.whatsapp);
 <style>
   .grade {
     display: grid;
-    gap: var(--e-12);
+    gap: var(--e-6);
   }
   @media (min-width: 64rem) {
     .grade {
       grid-template-columns: 3fr 2fr;
-      gap: var(--e-16);
+      align-items: start;
     }
+  }
+
+  /* Pêssego com marrom, como tinta sobre papel kraft. */
+  .cartao-pessego {
+    padding: var(--e-8) var(--e-5);
+    border-radius: var(--raio);
+    background: var(--cor-pessego);
+    color: var(--cor-siena);
+  }
+  @media (min-width: 48rem) {
+    .cartao-pessego {
+      padding: var(--e-12) var(--e-10);
+    }
+  }
+  .cartao-pessego .cabecalho-secao {
+    margin-bottom: var(--e-8);
+  }
+  .cartao-pessego h2 {
+    color: var(--cor-siena);
+  }
+  .cartao-pessego .cabecalho-secao p {
+    color: var(--cor-siena-suave);
   }
   .formulario {
     display: grid;
     gap: var(--e-6);
-    max-width: var(--largura-texto);
+    max-width: 38rem;
   }
   .campo {
     display: grid;
@@ -211,39 +234,73 @@ const telefone = formatarTelefoneBR(site.contato.whatsapp);
   }
   legend,
   .campo > label {
-    font-weight: 700;
+    font-weight: 500;
     padding: 0;
     margin-bottom: var(--e-2);
   }
   .obrigatorio,
   .opcional {
-    font-weight: 400;
-    color: var(--n-600);
+    font-weight: 430;
+    color: var(--cor-siena-suave);
   }
+
+  /* Opções em pílula, todas com o mesmo estilo neutro; a escolhida fica preenchida em tinta.
+     O rádio de verdade cobre a pílula (opacidade 0): continua clicável, focável e lido pelo leitor de tela. */
   .opcoes {
-    display: grid;
-    gap: var(--e-1);
-  }
-  @media (min-width: 40rem) {
-    .opcoes {
-      grid-template-columns: 1fr 1fr;
-    }
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-2);
   }
   .opcao {
-    display: flex;
+    position: relative;
+    display: inline-flex;
     align-items: center;
-    gap: var(--e-3);
     min-height: var(--alvo-min);
+    padding: 0 var(--e-5);
+    border: 1px solid var(--cor-siena-borda);
+    border-radius: var(--pilula);
+    background: var(--n-0);
+    color: var(--n-900);
+    font-size: var(--t-1);
     cursor: pointer;
+    transition:
+      background-color var(--rapido) var(--suave),
+      color var(--rapido) var(--suave),
+      border-color var(--rapido) var(--suave),
+      transform var(--rapido) var(--suave);
   }
   .opcao input {
-    width: 1.25rem;
-    height: 1.25rem;
-    accent-color: var(--cor-marca);
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
   }
+  .opcao:hover {
+    border-color: var(--n-900);
+  }
+  .opcao:active {
+    transform: scale(0.97);
+  }
+  .opcao:has(input:checked) {
+    background: var(--n-900);
+    border-color: var(--n-900);
+    color: var(--n-0);
+  }
+  .opcao:has(input:focus-visible) {
+    outline: 2px solid var(--n-900);
+    outline-offset: 3px;
+  }
+  .opcao:has(input[aria-invalid="true"]) {
+    border-color: var(--cor-erro);
+    border-width: 2px;
+  }
+
   .lado-a-lado {
     display: grid;
-    gap: var(--e-6);
+    gap: var(--e-2) var(--e-6);
   }
   @media (min-width: 40rem) {
     .lado-a-lado {
@@ -252,14 +309,22 @@ const telefone = formatarTelefoneBR(site.contato.whatsapp);
   }
   input[type="date"],
   input[type="text"] {
-    min-height: var(--alvo-min);
-    padding: var(--e-2) var(--e-3);
-    border: 1px solid var(--n-500);
+    min-height: 52px;
+    padding: var(--e-3) var(--e-4);
+    border: 1px solid var(--cor-siena-borda);
     border-radius: var(--raio);
-    background: #fff;
+    background: var(--n-0);
     color: var(--n-900);
     font: inherit;
     width: 100%;
+    transition:
+      border-color var(--rapido) var(--suave),
+      box-shadow var(--rapido) var(--suave);
+  }
+  input[type="date"]:focus,
+  input[type="text"]:focus {
+    border-color: var(--n-900);
+    box-shadow: 0 0 0 4px rgb(23 25 28 / 0.08);
   }
   input[aria-invalid="true"] {
     border-color: var(--cor-erro);
@@ -268,7 +333,7 @@ const telefone = formatarTelefoneBR(site.contato.whatsapp);
   .erro {
     color: var(--cor-erro);
     font-size: var(--t-1);
-    font-weight: 700;
+    font-weight: 500;
   }
   .erro:empty {
     display: none;
@@ -282,39 +347,52 @@ const telefone = formatarTelefoneBR(site.contato.whatsapp);
   .lado-a-lado .erro:empty {
     display: block;
   }
-  .lado-a-lado {
-    row-gap: var(--e-2);
-  }
   .previa {
-    padding: var(--e-4);
-    border: var(--borda);
+    padding: var(--e-4) var(--e-5);
     border-radius: var(--raio);
-    background: var(--n-100);
+    background: rgb(255 255 255 / 0.6);
   }
   .previa-rotulo {
     font-size: var(--t-1);
-    color: var(--n-600);
+    color: var(--cor-siena-suave);
     margin-bottom: var(--e-2);
   }
   .previa-texto {
     display: block;
     white-space: pre-line;
+    color: var(--n-900);
   }
   .enviar {
     justify-self: start;
   }
   .sucesso {
     color: var(--cor-sucesso);
-    font-weight: 700;
+    font-weight: 500;
+  }
+  .sucesso :global(a) {
+    color: inherit;
   }
   .sucesso:empty {
     display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sucesso:not(:empty) {
+      animation: subir var(--medio) var(--suave);
+    }
   }
 
   .canais {
     display: grid;
     gap: var(--e-6);
     align-content: start;
+    padding: var(--e-8) var(--e-5);
+    border-radius: var(--raio);
+    background: var(--n-50);
+  }
+  @media (min-width: 48rem) {
+    .canais {
+      padding: var(--e-10);
+    }
   }
   dl {
     display: grid;
@@ -332,6 +410,6 @@ const telefone = formatarTelefoneBR(site.contato.whatsapp);
     display: inline-flex;
     align-items: center;
     min-height: var(--alvo-min);
-    font-weight: 700;
+    font-weight: 500;
   }
 </style>

@@ -1,4 +1,5 @@
 @import "./tokens.css";
+@import "./movimento.css";
 
 *,
 *::before,
@@ -13,22 +14,19 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  scroll-padding-top: 5rem;
-}
-@media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
+  scroll-padding-top: 5.5rem;
 }
 
 body {
   margin: 0;
-  background: var(--n-50);
+  background: var(--n-0);
   color: var(--n-900);
   font-family: var(--fonte-texto);
   font-size: var(--t-2);
-  line-height: 1.55;
+  font-weight: 430;
+  line-height: 1.5;
   font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
@@ -36,23 +34,25 @@ h1,
 h2,
 h3 {
   font-family: var(--fonte-titulo);
-  font-weight: 500;
-  color: var(--cor-marca);
-  line-height: 1.1;
+  font-weight: 400;
+  color: var(--n-900);
   margin: 0;
   text-wrap: balance;
 }
 h1 {
   font-size: var(--t-5);
-  letter-spacing: -0.015em;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
 }
 h2 {
   font-size: var(--t-4);
-  letter-spacing: -0.01em;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
 }
 h3 {
   font-size: var(--t-3);
-  line-height: 1.25;
+  line-height: 1.2;
+  letter-spacing: -0.009em;
 }
 p {
   margin: 0;
@@ -69,17 +69,14 @@ ul {
 }
 
 a {
-  color: var(--cor-marca);
+  color: var(--n-900);
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-}
-a:hover {
-  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22em;
 }
 
 /* Foco sempre visível (A11Y-03). */
 :focus-visible {
-  outline: 3px solid var(--cor-acao);
+  outline: 2px solid var(--n-900);
   outline-offset: 3px;
 }
 
@@ -88,10 +85,10 @@ a:hover {
   left: var(--e-4);
   top: -100px;
   z-index: 100;
-  padding: var(--e-3) var(--e-4);
-  background: var(--cor-marca);
-  color: var(--n-50);
-  border-radius: var(--raio);
+  padding: var(--e-3) var(--e-5);
+  background: var(--n-900);
+  color: var(--n-0);
+  border-radius: var(--pilula);
 }
 .pular-conteudo:focus {
   top: var(--e-4);
@@ -110,11 +107,11 @@ a:hover {
   width: 100%;
   max-width: var(--largura-max);
   margin-inline: auto;
-  padding-inline: var(--e-4);
+  padding-inline: var(--e-5);
 }
 @media (min-width: 48rem) {
   .container {
-    padding-inline: var(--e-8);
+    padding-inline: var(--e-10);
   }
 }
 
@@ -123,59 +120,75 @@ a:hover {
 }
 @media (min-width: 64rem) {
   .secao {
-    padding-block: var(--e-24);
+    padding-block: var(--e-20) var(--e-32);
   }
 }
-.secao + .secao {
-  border-top: var(--borda);
+/* Faixas alternadas, sem contraste forte (ritmo da referência). */
+.secao-faixa {
+  background: var(--n-25);
 }
 
 .cabecalho-secao {
-  max-width: var(--largura-texto);
-  margin-bottom: var(--e-8);
+  max-width: 44rem;
+  margin-bottom: var(--e-12);
 }
 .cabecalho-secao p {
-  margin-top: var(--e-3);
+  margin-top: var(--e-4);
   color: var(--n-600);
+  font-size: var(--t-2);
 }
 
-/* Botões e links de ação: mesma função, mesma aparência (UX-12). */
+/* Botões em pílula: cheio (ação principal) e contorno (secundária), mesma geometria (UX-12). */
 .botao {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--e-2);
-  min-height: var(--alvo-min);
-  padding: var(--e-2) var(--e-6);
-  border: 1px solid transparent;
-  border-radius: var(--raio);
-  font: 700 var(--t-1) / 1.2 var(--fonte-texto);
+  min-height: 48px;
+  padding: 0 var(--e-6);
+  border: 1px solid var(--n-900);
+  border-radius: var(--pilula);
+  font: 450 var(--t-1) / 1 var(--fonte-texto);
   text-decoration: none;
   cursor: pointer;
-  transition: background-color var(--duracao) ease, border-color var(--duracao) ease;
+  transition:
+    background-color var(--rapido) var(--suave),
+    color var(--rapido) var(--suave),
+    transform var(--rapido) var(--suave);
+}
+.botao:active {
+  transform: scale(0.97);
 }
 .botao-principal {
-  background: var(--cor-acao);
-  color: var(--cor-sobre-acao);
+  background: var(--n-900);
+  color: var(--n-0);
 }
 .botao-principal:hover {
-  background: var(--cor-acao-forte);
+  background: var(--cor-tinta-forte);
 }
 .botao-secundario {
   background: transparent;
-  color: var(--cor-marca);
-  border-color: var(--n-500);
+  color: var(--n-900);
 }
 .botao-secundario:hover {
-  border-color: var(--cor-marca);
-  background: var(--n-100);
+  background: var(--n-900);
+  color: var(--n-0);
 }
 
+/* Link de texto isolado: sublinhado cresce no hover. Links dentro de parágrafos continuam sublinhados (A11Y-05). */
 .link-texto {
   display: inline-flex;
   align-items: center;
+  gap: var(--e-2);
   min-height: var(--alvo-min);
-  font-weight: 700;
+  font-weight: 480;
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 calc(50% + 0.75em) / 0% 1px no-repeat;
+  transition: background-size var(--medio) var(--suave);
+}
+.link-texto:hover,
+.link-texto:focus-visible {
+  background-size: 100% 1px;
 }
 
 .icone {
@@ -183,24 +196,23 @@ a:hover {
   height: 1.25rem;
   flex: none;
   stroke: currentColor;
-  stroke-width: 1.75;
+  stroke-width: 1.5;
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-/* Skeleton: o fundo aparece enquanto a imagem carrega (UX-14). */
-/* Só transform é animado (compositor, sem repintura). Para quando a imagem carrega (.carregada). */
+/* Skeleton: só transform é animado (compositor). Some quando a imagem carrega (.carregada). */
 .skeleton {
   position: relative;
   overflow: hidden;
-  background-color: var(--n-200);
+  background-color: var(--n-50);
 }
 .skeleton::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.5) 50%, transparent 70%);
+  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.6) 50%, transparent 70%);
   transform: translateX(-100%);
 }
 .skeleton :is(img, iframe) {
@@ -222,6 +234,9 @@ a:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *,
   *::before,
   *::after {

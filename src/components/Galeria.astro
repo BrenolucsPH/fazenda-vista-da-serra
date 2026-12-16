@@ -31,7 +31,7 @@ const tamanhos = "(min-width: 72rem) 21rem, (min-width: 64rem) calc((100vw - 6re
 ---
 <section class="secao" id="fotos" aria-labelledby="fotos-titulo">
   <div class="container">
-    <div class="cabecalho-secao">
+    <div class="cabecalho-secao revela">
       <h2 id="fotos-titulo">Fotos da fazenda</h2>
       {fotos.length > 0 && <p>Toque em uma foto para ampliar.{temExemplo && " As imagens abaixo são ilustrativas."}</p>}
     </div>
@@ -49,7 +49,7 @@ const tamanhos = "(min-width: 72rem) 21rem, (min-width: 64rem) calc((100vw - 6re
         <>
           <ul class="grade" data-grade>
             {iniciais.map((f) => (
-              <li>
+              <li class="revela">
                 <a class="foto skeleton" href={f.href} data-indice={f.indice} data-srcset={f.srcset} data-alt={f.alt}>
                   <Picture src={f.imagem} formats={["avif", "webp"]} width={960} height={640} fit="cover" position={posicao[f.foco ?? "centro"]} widths={larguras} sizes={tamanhos} quality={60} alt={f.alt} loading="lazy" decoding="async" />
                   <span class="falha">Não foi possível carregar esta foto.</span>
@@ -60,7 +60,7 @@ const tamanhos = "(min-width: 72rem) 21rem, (min-width: 64rem) calc((100vw - 6re
           {blocos.map((bloco) => (
             <template data-bloco>
               {bloco.map((f) => (
-                <li>
+                <li class="revela">
                   <a class="foto skeleton" href={f.href} data-indice={f.indice} data-srcset={f.srcset} data-alt={f.alt}>
                     <Picture src={f.imagem} formats={["avif", "webp"]} width={960} height={640} fit="cover" position={posicao[f.foco ?? "centro"]} widths={larguras} sizes={tamanhos} quality={60} alt={f.alt} loading="lazy" decoding="async" />
                     <span class="falha">Não foi possível carregar esta foto.</span>
@@ -190,8 +190,11 @@ const tamanhos = "(min-width: 72rem) 21rem, (min-width: 64rem) calc((100vw - 6re
       if (Math.abs(dx) > 50) mostrar(dx < 0 ? atual + 1 : atual - 1);
     });
     dialogo.addEventListener("close", () => {
-      img.removeAttribute("src");
       origem?.focus();
+      // Limpa a imagem só depois da animação de saída, para ela não sumir no meio do fade.
+      window.setTimeout(() => {
+        if (!dialogo.open) img.removeAttribute("src");
+      }, 500);
     });
   }
 </script>
@@ -200,32 +203,43 @@ const tamanhos = "(min-width: 72rem) 21rem, (min-width: 64rem) calc((100vw - 6re
   .grade {
     list-style: none;
     display: grid;
-    gap: var(--e-3);
+    gap: var(--e-4);
     grid-template-columns: 1fr;
   }
   @media (min-width: 40rem) {
     .grade {
       grid-template-columns: repeat(2, 1fr);
-      gap: var(--e-4);
+      gap: var(--e-5);
     }
   }
   @media (min-width: 64rem) {
     .grade {
       grid-template-columns: repeat(3, 1fr);
+      gap: var(--e-6);
     }
   }
   .foto {
     display: block;
     aspect-ratio: 3 / 2;
     border-radius: var(--raio);
+    transition:
+      transform var(--medio) var(--suave),
+      box-shadow var(--medio) var(--suave);
   }
   .foto :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transition: transform 1.2s var(--suave);
+  }
+  /* Hover: o cartão sobe um pouco e a foto aproxima devagar, dentro do recorte. */
+  .foto:hover,
+  .foto:focus-visible {
+    transform: translateY(-4px);
+    box-shadow: var(--sombra-flutuante-alta);
   }
   .foto:hover :global(img) {
-    opacity: 0.92;
+    transform: scale(1.04);
   }
   .falha,
   .falha-ampliada {
@@ -241,8 +255,8 @@ const tamanhos = "(min-width: 72rem) 21rem, (min-width: 64rem) calc((100vw - 6re
     justify-content: center;
     padding: var(--e-4);
     text-align: center;
-    background: var(--n-100);
-    color: var(--n-700);
+    background: var(--n-50);
+    color: var(--n-800);
     font-size: var(--t-1);
   }
   .mais {
@@ -250,7 +264,7 @@ const tamanhos = "(min-width: 72rem) 21rem, (min-width: 64rem) calc((100vw - 6re
     flex-wrap: wrap;
     align-items: center;
     gap: var(--e-3) var(--e-6);
-    margin-top: var(--e-8);
+    margin-top: var(--e-10);
   }
   .contagem {
     color: var(--n-600);
@@ -260,41 +274,77 @@ const tamanhos = "(min-width: 72rem) 21rem, (min-width: 64rem) calc((100vw - 6re
   .vazio {
     max-width: var(--largura-texto);
     padding: var(--e-6);
-    border: var(--borda);
     border-radius: var(--raio);
-    background: var(--n-100);
+    background: var(--n-50);
   }
 
+  /* Ampliação: abre com fade e leve aproximação; fecha do mesmo jeito (transição discreta do <dialog>). */
   .ampliacao {
-    width: min(48rem, 100%);
+    width: min(48rem, calc(100% - 2rem));
     max-height: 100dvh;
     padding: 0;
     border: 0;
+    border-radius: var(--raio);
+    overflow: hidden;
     background: var(--n-900);
-    color: var(--n-50);
+    color: var(--n-0);
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+    transition:
+      opacity var(--medio) var(--suave),
+      transform var(--medio) var(--suave),
+      overlay var(--medio) allow-discrete,
+      display var(--medio) allow-discrete;
+  }
+  .ampliacao[open] {
+    opacity: 1;
+    transform: none;
+  }
+  @starting-style {
+    .ampliacao[open] {
+      opacity: 0;
+      transform: translateY(12px) scale(0.97);
+    }
   }
   .ampliacao::backdrop {
-    background: rgb(26 31 27 / 0.92);
+    background: rgb(23 25 28 / 0);
+    transition:
+      background-color var(--medio) var(--suave),
+      overlay var(--medio) allow-discrete,
+      display var(--medio) allow-discrete;
   }
-  /* A ampliação mostra a foto inteira (vertical ou horizontal) sem cortar. */
+  .ampliacao[open]::backdrop {
+    background: rgb(23 25 28 / 0.88);
+  }
+  @starting-style {
+    .ampliacao[open]::backdrop {
+      background: rgb(23 25 28 / 0);
+    }
+  }
   .moldura {
     display: flex;
     justify-content: center;
     align-items: center;
     min-height: min(60vh, 30rem);
-    background-color: var(--n-700);
+    background-color: var(--n-800);
   }
+  /* Troca de foto: a nova aparece com fade quando termina de carregar. */
   .moldura img {
     width: auto;
     height: auto;
     max-width: 100%;
     max-height: calc(100dvh - 4.5rem);
+    opacity: 0;
+    transition: opacity var(--medio) var(--suave);
+  }
+  .moldura.carregada img {
+    opacity: 1;
   }
   .controles {
     display: flex;
     align-items: center;
     gap: var(--e-2);
-    padding: var(--e-2);
+    padding: var(--e-2) var(--e-3);
   }
   .posicao {
     margin-right: auto;
@@ -308,13 +358,17 @@ const tamanhos = "(min-width: 72rem) 21rem, (min-width: 64rem) calc((100vw - 6re
     justify-content: center;
     width: var(--alvo-min);
     height: var(--alvo-min);
-    border: 1px solid var(--n-500);
-    border-radius: var(--raio);
+    border: 1px solid rgb(255 255 255 / 0.35);
+    border-radius: var(--pilula);
     background: transparent;
-    color: var(--n-50);
+    color: var(--n-0);
     cursor: pointer;
+    transition: background-color var(--rapido) var(--suave);
   }
   .ctrl:hover {
-    border-color: var(--n-50);
+    background: rgb(255 255 255 / 0.12);
+  }
+  .ctrl:focus-visible {
+    outline-color: var(--n-0);
   }
 </style>

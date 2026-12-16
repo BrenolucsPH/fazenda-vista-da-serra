@@ -1,0 +1,170 @@
+/*
+ * Sistema de movimento (UX-14, A11Y-05).
+ * - Só transform, opacity e clip-path: nada mexe no layout (CLS zero) e tudo roda no compositor.
+ * - Tudo dentro de prefers-reduced-motion: no-preference. Com "reduzir movimento", nada se move.
+ * - Animações ligadas à rolagem usam o recurso nativo do CSS (animation-timeline), sem JavaScript.
+ *   Em navegadores sem suporte, o conteúdo simplesmente aparece parado e completo.
+ */
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* 1. Entrada da página: um único momento orquestrado na abertura. */
+  .entrada {
+    animation: subir var(--lento) var(--suave) both;
+  }
+  .entrada-2 {
+    animation-delay: 90ms;
+  }
+  .entrada-3 {
+    animation-delay: 180ms;
+  }
+
+  /* Foto principal: o recorte se abre e ela sobe um pouco. Sem fade de opacidade, para ser pintada
+     desde o primeiro quadro (o Chrome não mede o LCP de elementos com opacidade 0, o que esconderia
+     o tempo real de carregamento). */
+  .abrir-entrada {
+    animation: abrir-entrada 1100ms var(--suave) 120ms both;
+  }
+
+  /* Cartões flutuantes da abertura assentam em sequência, vindos de leve rotação. */
+  .assentar {
+    animation: assentar 1100ms var(--suave) both;
+  }
+  .assentar-1 {
+    animation-delay: 250ms;
+  }
+  .assentar-2 {
+    animation-delay: 360ms;
+  }
+  .assentar-3 {
+    animation-delay: 470ms;
+  }
+  .assentar-4 {
+    animation-delay: 580ms;
+  }
+  .assentar-5 {
+    animation-delay: 690ms;
+  }
+}
+
+@keyframes subir {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes abrir-entrada {
+  from {
+    clip-path: inset(6% 4% 0 round var(--raio));
+    transform: translateY(32px);
+  }
+  to {
+    clip-path: inset(0 round var(--raio));
+    transform: none;
+  }
+}
+
+@keyframes assentar {
+  from {
+    opacity: 0;
+    transform: translateY(40px) rotate(var(--giro-inicial, -4deg)) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(var(--giro, 0deg));
+  }
+}
+
+/* 2. Animações ligadas à rolagem (progressivas). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Paralaxe leve dos cartões da abertura: camadas andam em velocidades diferentes. */
+    .paralaxe {
+      animation: paralaxe linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+    .paralaxe-lenta {
+      --distancia: -40px;
+    }
+    .paralaxe-rapida {
+      --distancia: -110px;
+    }
+
+    /* Revelação ao entrar na tela: sobe e ganha opacidade enquanto a pessoa rola. */
+    .revela {
+      animation: revelar linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+
+    /* Foto que se abre: o recorte se expande e a imagem assenta. */
+    .revela-foto {
+      animation: abrir-foto linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+    }
+    .revela-foto :is(img) {
+      animation: assentar-foto linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 50%;
+    }
+
+    /* Cabeçalho: ganha fundo e linha só depois que a página rola. */
+    .cabecalho-rolagem {
+      animation: cabecalho-solido linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 120px;
+    }
+  }
+}
+
+@keyframes paralaxe {
+  to {
+    transform: translateY(var(--distancia));
+  }
+}
+@keyframes revelar {
+  from {
+    opacity: 0;
+    transform: translateY(48px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes abrir-foto {
+  from {
+    clip-path: inset(12% 8% round var(--raio));
+  }
+  to {
+    clip-path: inset(0 round var(--raio));
+  }
+}
+@keyframes assentar-foto {
+  from {
+    transform: scale(1.12);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes cabecalho-solido {
+  from {
+    background-color: rgb(255 255 255 / 0);
+    border-bottom-color: rgb(230 230 232 / 0);
+  }
+  to {
+    background-color: rgb(255 255 255 / 1);
+    border-bottom-color: rgb(230 230 232 / 1);
+  }
+}

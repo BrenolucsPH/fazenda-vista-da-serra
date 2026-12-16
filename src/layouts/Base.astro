@@ -1,11 +1,10 @@
 ---
-import "@fontsource/alegreya/latin-500.css";
-import "@fontsource/alegreya-sans/latin-400.css";
-import "@fontsource/alegreya-sans/latin-700.css";
+import "@fontsource/newsreader/latin-400.css";
+import "@fontsource-variable/instrument-sans/wght.css";
 import "../styles/global.css";
-// Pré-carregamento das 2 fontes mais usadas: chegam junto do CSS e evitam o "pulo" do texto (CLS).
-import fonteTitulo from "@fontsource/alegreya/files/alegreya-latin-500-normal.woff2?url";
-import fonteTexto from "@fontsource/alegreya-sans/files/alegreya-sans-latin-400-normal.woff2?url";
+// Pré-carregamento das 2 fontes: chegam junto do CSS e evitam o "pulo" do texto (CLS).
+import fonteTitulo from "@fontsource/newsreader/files/newsreader-latin-400-normal.woff2?url";
+import fonteTexto from "@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url";
 import Cabecalho from "../components/Cabecalho.astro";
 import Rodape from "../components/Rodape.astro";
 import PreferenciasPrivacidade from "../components/PreferenciasPrivacidade.astro";
@@ -47,7 +46,7 @@ const jsonLdSeguro = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
     <meta name="description" content={descricao} />
     {(!producao || !indexar) && <meta name="robots" content="noindex, nofollow" />}
     {indexar && <link rel="canonical" href={canonical} />}
-    <meta name="theme-color" content="#23362b" />
+    <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href={fonteTitulo} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={fonteTexto} as="font" type="font/woff2" crossorigin />

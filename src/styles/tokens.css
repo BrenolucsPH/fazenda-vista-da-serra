@@ -1,52 +1,68 @@
-/* Design tokens (DES-21, DES-22, DES-23). Contrastes conferidos em docs/CONTRASTE.md. */
+/* Design tokens da versão editorial (DES-21, DES-22, DES-23).
+   Referência visual: estilo "Steep" (refero.design), adaptado para a fazenda.
+   Contrastes conferidos em RELATORIO.md. */
 :root {
-  /* Marca: verde-mata. Ação principal: ouro velho (cor de tema do Linktree oficial). */
-  --cor-marca: #23362b;
-  --cor-marca-forte: #182a1f;
-  --cor-acao: #825e27;
-  --cor-acao-forte: #6b4c1e;
-  --cor-sobre-acao: #ffffff;
+  /* Tinta: texto e ação principal (pílula cheia). Pêssego + marrom: única cor, usada uma vez por página. */
+  --cor-tinta: #17191c;
+  --cor-tinta-forte: #000000;
+  --cor-pessego: #fbe1d1;
+  --cor-siena: #5d2a1a;
+  --cor-siena-suave: #7a4a38; /* texto secundário sobre o pêssego (5,86:1) */
+  --cor-siena-borda: #9c6a55; /* bordas de campo sobre o pêssego (3,65:1) */
 
-  /* Neutros: 9 tons de cinza-sálvia frio. */
-  --n-50: #f6f7f5;
-  --n-100: #eceeea;
-  --n-200: #dce1db;
-  --n-300: #c2c9c1;
-  --n-400: #9aa398;
-  --n-500: #727c70;
-  --n-600: #565f55;
-  --n-700: #3f473f;
-  --n-900: #1a1f1b;
+  /* Neutros: 9 tons, do papel à tinta. */
+  --n-0: #ffffff; /* canvas */
+  --n-25: #fafafb; /* faixa de seção */
+  --n-50: #f2f2f3; /* cartão névoa */
+  --n-100: #e6e6e8; /* linha fina */
+  --n-200: #c9cbd0;
+  --n-400: #8f939b; /* borda de campo (3,08:1) */
+  --n-600: #61656e; /* texto secundário (5,84:1; a referência usa #777b86, que tem 4,23:1) */
+  --n-800: #33363b;
+  --n-900: #17191c;
 
   /* Semânticas: só para esse significado. */
   --cor-erro: #b42318;
   --cor-aviso: #8a5a00;
   --cor-sucesso: #2f6b3a;
 
-  /* Tipografia: 2 famílias, 5 tamanhos. */
-  --fonte-titulo: "Alegreya", Georgia, "Times New Roman", serif;
-  --fonte-texto: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
-  --t-1: 1rem; /* 16px: legendas, rodapé */
-  --t-2: 1.1875rem; /* 19px: corpo */
-  --t-3: 1.5rem; /* 24px: subtítulos */
-  --t-4: clamp(2rem, 1.5rem + 2vw, 2.75rem); /* títulos de seção */
-  --t-5: clamp(2.75rem, 1.6rem + 5vw, 5.25rem); /* título principal */
+  /* Tipografia: 2 famílias, 5 tamanhos. Serifa sempre em peso 400. */
+  --fonte-titulo: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --fonte-texto: "Instrument Sans Variable", "Segoe UI", system-ui, sans-serif;
+  --t-1: 1rem; /* 16px: legendas, rótulos, navegação */
+  --t-2: 1.125rem; /* 18px: corpo */
+  --t-3: 1.625rem; /* 26px: subtítulos */
+  --t-4: clamp(2.375rem, 1.6rem + 3vw, 4rem); /* 38–64px: títulos de seção */
+  --t-5: clamp(3rem, 1.4rem + 6.4vw, 5.5rem); /* 48–88px: título principal */
 
   /* Espaçamento em múltiplos de 4px. */
   --e-1: 0.25rem;
   --e-2: 0.5rem;
   --e-3: 0.75rem;
   --e-4: 1rem;
+  --e-5: 1.25rem;
   --e-6: 1.5rem;
   --e-8: 2rem;
+  --e-10: 2.5rem;
   --e-12: 3rem;
   --e-16: 4rem;
-  --e-24: 6rem;
+  --e-20: 5rem;
+  --e-32: 8rem;
 
-  --raio: 6px;
-  --borda: 1px solid var(--n-300);
-  --largura-max: 72rem;
-  --largura-texto: 38rem;
+  /* Formas: um raio para superfícies (cartões, fotos, campos) e a pílula para botões. */
+  --raio: 20px;
+  --pilula: 9999px;
+  --linha: 1px solid var(--n-100);
+  --sombra-flutuante: 0 0 0 1px rgb(4 23 43 / 0.05), 0 6px 8px -2px rgb(0 0 0 / 0.08);
+  --sombra-flutuante-alta: 0 0 0 1px rgb(4 23 43 / 0.06), 0 8px 8px -2px rgb(0 0 0 / 0.12);
+
+  --largura-max: 75rem; /* 1200px */
+  --largura-texto: 36rem;
   --alvo-min: 44px; /* UX-05 */
-  --duracao: 160ms;
+
+  /* Movimento: uma curva suave para tudo, durações curtas para resposta e longas só para a entrada. */
+  --suave: cubic-bezier(0.22, 0.7, 0.18, 1);
+  --rapido: 180ms;
+  --medio: 450ms;
+  --lento: 900ms;
 }

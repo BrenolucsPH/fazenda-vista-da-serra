@@ -6,30 +6,70 @@ import Contato from "../components/Contato.astro";
 import Icone from "../components/Icone.astro";
 import { site } from "../content/site";
 // Fotos do Instagram oficial, uso autorizado pelo proprietário (ver LICENSES.md).
-import heroImg from "../assets/abertura.jpg";
+import abertura from "../assets/abertura.jpg";
 import sobreImg from "../assets/sobre.jpg";
+import deck from "../assets/galeria/deck-vista-pedra-grande.jpg";
+import piscinaNoite from "../assets/galeria/piscina-a-noite.jpg";
+
+const [hospedes, quartos, , banheiros] = site.hospedagem.numeros;
 ---
 <Base
   titulo="Início"
   descricao="Fazenda Vista da Serra: espaço de eventos com hospedagem em Igarapé – MG, com vista para a Serra da Pedra Grande. Casamentos, 15 anos, confraternizações e casa para temporada."
 >
+  <!--
+    Abertura em colagem (referência "Steep"): título central e, ao redor, fotos e dados reais
+    flutuando. Cada cartão tem duas camadas: a externa faz a paralaxe ao rolar, a interna faz a
+    entrada. Assim as duas animações de transform não brigam.
+  -->
   <section class="hero" id="inicio" aria-labelledby="titulo-principal">
-    <div class="container hero-grade">
+    <div class="container hero-palco">
       <div class="hero-texto">
-        <h1 id="titulo-principal">{site.nome}</h1>
-        <p class="lead">Espaço de eventos com hospedagem em Igarapé, Minas Gerais, de frente para a Serra da Pedra Grande.</p>
-        <div class="hero-acoes">
+        <h1 id="titulo-principal" class="entrada">{site.nome}</h1>
+        <p class="lead entrada entrada-2">Espaço de eventos com hospedagem em Igarapé, Minas Gerais, de frente para a Serra da Pedra Grande.</p>
+        <div class="hero-acoes entrada entrada-3">
           <a class="botao botao-principal" href="#contato">Pedir orçamento</a>
-          <a class="link-texto" href="#fotos">Ver fotos</a>
+          <a class="botao botao-secundario" href="#fotos">Ver fotos</a>
         </div>
       </div>
-      <figure class="hero-foto">
+
+      <div class="flutuante f-deck paralaxe paralaxe-lenta" aria-hidden="true">
+        <div class="cartao-foto assentar assentar-1">
+          <Picture src={deck} formats={["avif", "webp"]} width={360} height={450} fit="cover" position="top" widths={[240, 360]} sizes="15rem" quality={60} alt="" loading="lazy" decoding="async" />
+        </div>
+      </div>
+
+      <div class="flutuante f-casa paralaxe paralaxe-rapida">
+        <div class="cartao-dado assentar assentar-2">
+          <p class="dado-rotulo">Casa para temporada</p>
+          <p class="dado-valor">{hospedes!.valor} {hospedes!.rotulo}</p>
+          <p class="dado-detalhe">{quartos!.valor} {quartos!.rotulo} e {banheiros!.valor} {banheiros!.rotulo}</p>
+        </div>
+      </div>
+
+      <div class="flutuante f-local paralaxe paralaxe-rapida">
+        <div class="cartao-dado assentar assentar-3">
+          <p class="dado-rotulo">Onde fica</p>
+          <p class="dado-valor">{site.cidade}</p>
+          <a class="link-texto" href={site.contato.mapsLink} target="_blank" rel="noopener noreferrer">
+            <Icone nome="mapa" />Como chegar<span class="visualmente-oculto"> (abre em nova aba)</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="flutuante f-noite paralaxe paralaxe-lenta" aria-hidden="true">
+        <div class="cartao-foto assentar assentar-4">
+          <Picture src={piscinaNoite} formats={["avif", "webp"]} width={360} height={450} fit="cover" position="centre" widths={[240, 360]} sizes="13rem" quality={60} alt="" loading="lazy" decoding="async" />
+        </div>
+      </div>
+
+      <figure class="hero-foto abrir-entrada">
         <div class="skeleton moldura">
           <Picture
-            src={heroImg}
+            src={abertura}
             formats={["avif", "webp"]}
             widths={[480, 720, 960, 1080]}
-            sizes="(min-width: 72rem) 37rem, (min-width: 56rem) 50vw, calc(100vw - 2rem)"
+            sizes="(min-width: 72rem) 50rem, (min-width: 48rem) 80vw, calc(100vw - 2.5rem)"
             quality={60}
             alt="Corredor de cerimônia ladeado por flores brancas até o altar, com a Serra da Pedra Grande ao fundo"
             loading="eager"
@@ -40,22 +80,22 @@ import sobreImg from "../assets/sobre.jpg";
     </div>
   </section>
 
-  <section class="secao" id="espaco" aria-labelledby="espaco-titulo">
+  <section class="secao secao-faixa" id="espaco" aria-labelledby="espaco-titulo">
     <div class="container">
-      <div class="cabecalho-secao">
+      <div class="cabecalho-secao revela">
         <h2 id="espaco-titulo">Eventos e hospedagem no mesmo lugar</h2>
         <p>Celebre na fazenda e hospede a família e os amigos na própria casa.</p>
       </div>
-      <div class="painel">
-        <div class="bloco">
+      <div class="cartoes">
+        <article class="cartao revela">
           <h3>Celebrações que recebemos</h3>
           <ul class="lista">
             {site.eventos.map((e) => <li>{e}</li>)}
           </ul>
           <p class="nota">Datas livres e valores são combinados diretamente com a equipe.</p>
           <a class="link-texto" href="#contato">Consultar uma data</a>
-        </div>
-        <div class="bloco">
+        </article>
+        <article class="cartao revela">
           <h3>Casa para temporada</h3>
           <ul class="numeros">
             {
@@ -71,18 +111,18 @@ import sobreImg from "../assets/sobre.jpg";
           </ul>
           <p class="nota">Capacidade e comodidades conforme o anúncio da casa no Airbnb.</p>
           <a class="link-texto" href={site.contato.airbnb} target="_blank" rel="noopener noreferrer">
-            Ver disponibilidade no Airbnb&nbsp;<Icone nome="externo" /><span class="visualmente-oculto"> (abre em nova aba)</span>
+            Ver disponibilidade no Airbnb<Icone nome="externo" /><span class="visualmente-oculto"> (abre em nova aba)</span>
           </a>
-        </div>
+        </article>
       </div>
     </div>
   </section>
 
   <Galeria />
 
-  <section class="secao" id="sobre" aria-labelledby="sobre-titulo">
+  <section class="secao secao-faixa" id="sobre" aria-labelledby="sobre-titulo">
     <div class="container sobre-grade">
-      <div class="sobre-texto">
+      <div class="sobre-texto revela">
         <h2 id="sobre-titulo">Sobre nós</h2>
         <p>
           A Fazenda Vista da Serra fica no Condomínio Vista da Serra, em Igarapé, na região metropolitana de Belo Horizonte. A vista é para a Serra da
@@ -94,12 +134,12 @@ import sobreImg from "../assets/sobre.jpg";
         </p>
       </div>
       <figure class="sobre-foto">
-        <div class="skeleton moldura">
+        <div class="skeleton moldura revela-foto">
           <Picture
             src={sobreImg}
             formats={["avif", "webp"]}
             widths={[400, 640, 900]}
-            sizes="(min-width: 56rem) 26rem, min(26rem, calc(100vw - 2rem))"
+            sizes="(min-width: 56rem) 28rem, min(28rem, calc(100vw - 2.5rem))"
             quality={60}
             alt="Paredão de rocha da Serra da Pedra Grande acima da mata, em dia de sol"
             loading="lazy"
@@ -114,39 +154,51 @@ import sobreImg from "../assets/sobre.jpg";
 </Base>
 
 <style>
+  /* ---------- Abertura ---------- */
   .hero {
-    padding-block: var(--e-8) var(--e-16);
+    padding-block: var(--e-12) var(--e-16);
+    overflow: hidden;
   }
-  .hero-grade {
+  .hero-palco {
+    position: relative;
     display: grid;
-    gap: var(--e-8);
+    gap: var(--e-10);
   }
   .hero-texto {
     display: grid;
+    justify-items: center;
     gap: var(--e-6);
-    align-content: center;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+  }
+  .hero-texto h1 {
+    max-width: 11ch;
   }
   .lead {
-    font-size: var(--t-3);
-    line-height: 1.4;
-    color: var(--n-700);
+    font-size: var(--t-2);
+    line-height: 1.45;
+    color: var(--n-600);
     max-width: 30rem;
   }
   .hero-acoes {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: var(--e-3) var(--e-6);
+    justify-content: center;
+    gap: var(--e-3);
   }
-  .hero-foto,
-  .sobre-foto {
+
+  .hero-foto {
     margin: 0;
+    position: relative;
+    z-index: 1;
   }
   .moldura {
     border-radius: var(--raio);
   }
   .hero-foto .moldura {
     aspect-ratio: 4 / 3;
+    box-shadow: var(--sombra-flutuante);
   }
   .moldura :global(img) {
     width: 100%;
@@ -154,49 +206,151 @@ import sobreImg from "../assets/sobre.jpg";
     object-fit: cover;
   }
 
-  /* No celular a foto vem primeiro: o local é o que o visitante quer ver. */
-  .hero-foto {
-    order: -1;
+  /* Cartões flutuantes. No celular, ficam escondidos; a partir de 40rem, os dois cartões de dados aparecem lado a lado. */
+  .flutuante {
+    z-index: 3;
+    display: none;
   }
-  @media (min-width: 56rem) {
-    .hero {
-      padding-block: var(--e-16) var(--e-24);
+  .cartao-foto {
+    border-radius: var(--raio);
+    overflow: hidden;
+    background: var(--n-50);
+    box-shadow: var(--sombra-flutuante-alta);
+  }
+  .cartao-foto :global(img) {
+    width: 100%;
+    height: auto;
+  }
+  .cartao-dado {
+    display: grid;
+    gap: var(--e-1);
+    padding: var(--e-4) var(--e-5);
+    border-radius: var(--raio);
+    background: var(--n-0);
+    box-shadow: var(--sombra-flutuante-alta);
+    text-align: left;
+  }
+  .dado-rotulo {
+    font-size: var(--t-1);
+    color: var(--n-600);
+  }
+  .dado-valor {
+    font-family: var(--fonte-titulo);
+    font-size: var(--t-3);
+    line-height: 1.15;
+  }
+  .dado-detalhe {
+    font-size: var(--t-1);
+    color: var(--n-600);
+  }
+
+  @media (min-width: 40rem) {
+    .hero-palco {
+      grid-template-columns: 1fr 1fr;
     }
-    .hero-grade {
-      grid-template-columns: 5fr 6fr;
-      gap: var(--e-12);
-      align-items: center;
-    }
+    .hero-texto,
     .hero-foto {
-      order: 0;
+      grid-column: 1 / -1;
+    }
+    .f-casa,
+    .f-local {
+      display: block;
+      grid-row: 3;
+    }
+    .f-casa .cartao-dado {
+      --giro-inicial: -3deg;
+    }
+    .f-local .cartao-dado {
+      --giro-inicial: 3deg;
     }
   }
 
-  .painel {
-    display: grid;
-    border: var(--borda);
-    border-radius: var(--raio);
-    background: #fff;
+  /* Desktop: a colagem. Fotos e cartões saem do fluxo e flutuam nas margens do título. */
+  @media (min-width: 64rem) {
+    .hero {
+      padding-block: var(--e-16) var(--e-20);
+    }
+    .hero-palco {
+      display: block;
+      padding-top: var(--e-12);
+    }
+    .hero-texto {
+      padding-inline: 16rem;
+    }
+    .hero-foto {
+      width: min(50rem, 100%);
+      margin: var(--e-16) auto 0;
+    }
+    .flutuante {
+      position: absolute;
+      display: block;
+    }
+    .f-deck {
+      width: 13rem;
+      left: var(--e-10);
+      top: 0;
+    }
+    .f-deck .cartao-foto {
+      --giro-inicial: -9deg;
+      --giro: -4deg;
+    }
+    .f-casa {
+      width: 15rem;
+      right: var(--e-10);
+      top: var(--e-8);
+    }
+    .f-casa .cartao-dado {
+      --giro-inicial: 6deg;
+      --giro: 2deg;
+    }
+    .f-local {
+      width: 14rem;
+      left: var(--e-10);
+      top: 25rem;
+    }
+    .f-local .cartao-dado {
+      --giro-inicial: -5deg;
+      --giro: -1deg;
+    }
+    .f-noite {
+      width: 12rem;
+      right: var(--e-16);
+      top: 22rem;
+    }
+    .f-noite .cartao-foto {
+      --giro-inicial: 9deg;
+      --giro: 4deg;
+    }
+    /* Sem animação, os cartões ficam no giro final (a animação começa e termina nesse valor). */
+    .cartao-foto,
+    .cartao-dado {
+      transform: rotate(var(--giro, 0deg));
+    }
   }
-  .bloco {
+
+  /* ---------- O espaço ---------- */
+  .cartoes {
     display: grid;
-    gap: var(--e-4);
-    align-content: start;
-    padding: var(--e-6);
-  }
-  .bloco + .bloco {
-    border-top: var(--borda);
+    gap: var(--e-5);
   }
   @media (min-width: 48rem) {
-    .painel {
+    .cartoes {
       grid-template-columns: 1fr 1fr;
+      gap: var(--e-6);
     }
-    .bloco {
-      padding: var(--e-8);
-    }
-    .bloco + .bloco {
-      border-top: 0;
-      border-left: var(--borda);
+  }
+  .cartao {
+    display: grid;
+    gap: var(--e-5);
+    align-content: start;
+    padding: var(--e-8) var(--e-6);
+    border-radius: var(--raio);
+    background: var(--n-0);
+    border: var(--linha);
+  }
+  @media (min-width: 48rem) {
+    .cartao {
+      padding: var(--e-10);
     }
   }
   .lista {
@@ -204,27 +358,24 @@ import sobreImg from "../assets/sobre.jpg";
     display: grid;
   }
   .lista li {
-    padding-block: var(--e-2);
-    border-bottom: 1px solid var(--n-200);
+    padding-block: var(--e-3);
+    border-bottom: var(--linha);
   }
   .lista li:last-child {
     border-bottom: 0;
   }
   .numeros {
+    list-style: none;
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: var(--e-4);
-    margin: 0;
+    gap: var(--e-5);
   }
   @media (min-width: 30rem) {
     .numeros {
       grid-template-columns: repeat(4, auto);
       justify-content: start;
-      gap: var(--e-6);
+      gap: var(--e-8);
     }
-  }
-  .numeros {
-    list-style: none;
   }
   .numeros li {
     display: grid;
@@ -233,39 +384,40 @@ import sobreImg from "../assets/sobre.jpg";
     font-family: var(--fonte-titulo);
     font-size: var(--t-4);
     line-height: 1;
-    color: var(--cor-marca);
+    letter-spacing: -0.02em;
   }
-  .rotulo {
-    font-size: var(--t-1);
-    color: var(--n-600);
-  }
+  .rotulo,
   .nota {
     font-size: var(--t-1);
     color: var(--n-600);
   }
 
+  /* ---------- Sobre ---------- */
   .sobre-grade {
     display: grid;
-    gap: var(--e-8);
+    gap: var(--e-10);
   }
   .sobre-texto {
     display: grid;
-    gap: var(--e-4);
+    gap: var(--e-5);
     max-width: var(--largura-texto);
     align-content: start;
   }
   .sobre-texto h2 {
     margin-bottom: var(--e-2);
   }
+  .sobre-foto {
+    margin: 0;
+  }
   .sobre-foto .moldura {
     aspect-ratio: 4 / 5;
-    max-width: 26rem;
+    max-width: 28rem;
   }
   @media (min-width: 56rem) {
     .sobre-grade {
       grid-template-columns: 1fr auto;
-      gap: var(--e-16);
-      align-items: start;
+      gap: var(--e-20);
+      align-items: center;
     }
   }
 </style>
