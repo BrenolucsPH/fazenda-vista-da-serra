@@ -1,0 +1,31 @@
+---
+// MODELO: revisar com advogado antes de publicar (LGPD-01).
+import Legal from "../layouts/Legal.astro";
+import { site } from "../content/site";
+---
+<Legal titulo="Termos de Uso" descricao="Condições de uso do site da Fazenda Vista da Serra.">
+  <h2>Sobre este site</h2>
+  <p>
+    Este site apresenta a {site.nome}, espaço de eventos com hospedagem em {site.cidade}. Ele é informativo: não faz vendas, reservas nem cobranças. Orçamentos,
+    reservas e contratos são combinados diretamente com a equipe, pelos canais oficiais.
+  </p>
+
+  <h2>Informações e imagens</h2>
+  <ul>
+    <li>As informações sobre capacidade e comodidades podem mudar. Confirme os detalhes com a equipe antes de contratar.</li>
+    <li>Imagens marcadas como "ilustrativas" não são fotos da fazenda.</li>
+    <li>Os textos, as fotos e a marca pertencem à {site.nome} e não podem ser copiados sem autorização.</li>
+  </ul>
+
+  <h2>Links para outros sites</h2>
+  <p>
+    Os links para WhatsApp, Instagram, Airbnb e Google Maps levam a serviços de outras empresas, com termos e políticas próprios. As reservas feitas pelo
+    Airbnb seguem as regras e a política de cancelamento da plataforma.
+  </p>
+
+  <h2>Privacidade</h2>
+  <p>O tratamento de dados pessoais está descrito na <a href="/privacidade/">Política de Privacidade</a>.</p>
+
+  <h2>Lei aplicável</h2>
+  <p>Estes termos seguem a legislação brasileira, incluindo o Código de Defesa do Consumidor e a Lei Geral de Proteção de Dados.</p>
+</Legal>

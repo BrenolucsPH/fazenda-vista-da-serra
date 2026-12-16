@@ -1,0 +1,17 @@
+---
+/** Ícones lineares, mesma espessura (DES-23). Sempre decorativos: o texto ao lado dá o significado. */
+interface Props {
+  nome: "menu" | "fechar" | "anterior" | "proxima" | "externo" | "mensagem" | "mapa";
+}
+const { nome } = Astro.props;
+const caminhos: Record<Props["nome"], string> = {
+  menu: "M4 7h16M4 12h16M4 17h16",
+  fechar: "M6 6l12 12M18 6L6 18",
+  anterior: "M15 5l-7 7 7 7",
+  proxima: "M9 5l7 7-7 7",
+  externo: "M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5",
+  mensagem: "M4 5h16v11H9l-5 4z",
+  mapa: "M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10zM12 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
+};
+---
+<svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={caminhos[nome]} /></svg>

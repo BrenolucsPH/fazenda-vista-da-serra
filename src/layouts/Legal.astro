@@ -1,0 +1,45 @@
+---
+import Base from "./Base.astro";
+import { site } from "../content/site";
+interface Props {
+  titulo: string;
+  descricao: string;
+}
+const { titulo, descricao } = Astro.props;
+---
+<Base titulo={titulo} descricao={descricao}>
+  <article class="container legal">
+    <h1>{titulo}</h1>
+    <p class="versao">Versão {site.versaoDocumentosLegais}</p>
+    <slot />
+  </article>
+</Base>
+
+<style>
+  .legal {
+    max-width: calc(var(--largura-texto) + 4rem);
+    padding-block: var(--e-12) var(--e-24);
+  }
+  h1 {
+    font-size: var(--t-4);
+  }
+  .versao {
+    margin: var(--e-3) 0 var(--e-8);
+    color: var(--n-600);
+    font-size: var(--t-1);
+  }
+  .legal :global(h2) {
+    font-size: var(--t-3);
+    margin: var(--e-12) 0 var(--e-3);
+  }
+  .legal :global(p + p),
+  .legal :global(ul) {
+    margin-top: var(--e-3);
+  }
+  .legal :global(ul) {
+    padding-left: var(--e-6);
+  }
+  .legal :global(li + li) {
+    margin-top: var(--e-2);
+  }
+</style>

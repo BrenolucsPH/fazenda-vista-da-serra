@@ -1,0 +1,38 @@
+---
+import Base from "../layouts/Base.astro";
+import { site } from "../content/site";
+import { linkWhatsApp } from "../lib/contato";
+---
+<Base titulo="Página não encontrada" descricao="Esta página não existe. Veja os links para voltar ao site da Fazenda Vista da Serra." indexar={false}>
+  <section class="container nao-encontrada">
+    <h1>Página não encontrada</h1>
+    <p>O endereço pode ter sido digitado errado ou a página mudou de lugar. Estes caminhos levam ao que a maioria das pessoas procura:</p>
+    <ul>
+      <li><a href="/">Página inicial</a></li>
+      <li><a href="/#fotos">Fotos da fazenda</a></li>
+      <li><a href="/#contato">Pedir orçamento</a></li>
+      <li><a href={linkWhatsApp(site.contato.whatsapp)} target="_blank" rel="noopener noreferrer">Falar no WhatsApp<span class="visualmente-oculto"> (abre em nova aba)</span></a></li>
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .nao-encontrada {
+    max-width: calc(var(--largura-texto) + 4rem);
+    padding-block: var(--e-16) var(--e-24);
+  }
+  h1 {
+    font-size: var(--t-4);
+    margin-bottom: var(--e-4);
+  }
+  ul {
+    margin-top: var(--e-6);
+    list-style: none;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--alvo-min);
+    font-weight: 700;
+  }
+</style>

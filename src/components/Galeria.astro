@@ -1,0 +1,311 @@
+---
+import { Picture, getImage } from "astro:assets";
+import Icone from "./Icone.astro";
+import { carregarFotos, FOTOS_POR_BLOCO } from "../content/galeria";
+import { site } from "../content/site";
+
+const fotos = carregarFotos();
+const temExemplo = fotos.some((f) => f.exemplo);
+
+// Versões grandes para a ampliação (PERF-01: WebP + srcset).
+const ampliadas = await Promise.all(
+  fotos.map(async (f) => {
+    const [media, grande] = await Promise.all([
+      getImage({ src: f.imagem, width: 960, format: "webp" }),
+      getImage({ src: f.imagem, width: 1600, format: "webp" }),
+    ]);
+    return { href: grande.src, srcset: `${media.src} 960w, ${grande.src} 1600w` };
+  }),
+);
+
+const itens = fotos.map((f, i) => ({ ...f, ...ampliadas[i]!, indice: i }));
+const iniciais = itens.slice(0, FOTOS_POR_BLOCO);
+const blocos: (typeof itens)[] = [];
+for (let i = FOTOS_POR_BLOCO; i < itens.length; i += FOTOS_POR_BLOCO) blocos.push(itens.slice(i, i + FOTOS_POR_BLOCO));
+const larguras = [320, 480, 640, 960];
+const tamanhos = "(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 92vw";
+---
+<section class="secao" id="fotos" aria-labelledby="fotos-titulo">
+  <div class="container">
+    <div class="cabecalho-secao">
+      <h2 id="fotos-titulo">Fotos da fazenda</h2>
+      {fotos.length > 0 && <p>Toque em uma foto para ampliar.{temExemplo && " As imagens abaixo são ilustrativas."}</p>}
+    </div>
+
+    {
+      fotos.length === 0 ? (
+        <p class="vazio">
+          As fotos ainda não foram publicadas aqui. Veja as mais recentes no{" "}
+          <a href={`https://www.instagram.com/${site.contato.instagram}/`} target="_blank" rel="noopener noreferrer">
+            Instagram da fazenda<span class="visualmente-oculto"> (abre em nova aba)</span>
+          </a>
+          .
+        </p>
+      ) : (
+        <>
+          <ul class="grade" data-grade>
+            {iniciais.map((f) => (
+              <li>
+                <a class="foto skeleton" href={f.href} data-indice={f.indice} data-srcset={f.srcset} data-alt={f.alt}>
+                  <Picture src={f.imagem} formats={["avif", "webp"]} widths={larguras} sizes={tamanhos} alt={f.alt} loading="lazy" decoding="async" />
+                  <span class="falha">Não foi possível carregar esta foto.</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          {blocos.map((bloco) => (
+            <template data-bloco>
+              {bloco.map((f) => (
+                <li>
+                  <a class="foto skeleton" href={f.href} data-indice={f.indice} data-srcset={f.srcset} data-alt={f.alt}>
+                    <Picture src={f.imagem} formats={["avif", "webp"]} widths={larguras} sizes={tamanhos} alt={f.alt} loading="lazy" decoding="async" />
+                    <span class="falha">Não foi possível carregar esta foto.</span>
+                  </a>
+                </li>
+              ))}
+            </template>
+          ))}
+          <div class="mais">
+            <p class="contagem" aria-live="polite" data-contagem>
+              Mostrando {iniciais.length} de {itens.length} fotos
+            </p>
+            {blocos.length > 0 && (
+              <button type="button" class="botao botao-secundario" data-mais hidden>
+                Mostrar mais fotos
+              </button>
+            )}
+            <a class="link-texto" href={`https://www.instagram.com/${site.contato.instagram}/`} target="_blank" rel="noopener noreferrer">
+              Mais fotos no Instagram<span class="visualmente-oculto"> (abre em nova aba)</span>
+            </a>
+          </div>
+        </>
+      )
+    }
+  </div>
+
+  <dialog class="ampliacao" aria-label="Foto ampliada" data-ampliacao>
+    <div class="moldura skeleton" data-moldura>
+      <img alt="" data-imagem-ampliada />
+      <p class="falha-ampliada">Não foi possível carregar esta foto. Verifique sua conexão e tente de novo.</p>
+    </div>
+    <div class="controles">
+      <button type="button" class="ctrl" data-anterior aria-label="Foto anterior"><Icone nome="anterior" /></button>
+      <p class="posicao" aria-live="polite" data-posicao></p>
+      <button type="button" class="ctrl" data-proxima aria-label="Próxima foto"><Icone nome="proxima" /></button>
+      <button type="button" class="ctrl" data-fechar aria-label="Fechar foto ampliada"><Icone nome="fechar" /></button>
+    </div>
+  </dialog>
+</section>
+
+<script>
+  const grade = document.querySelector<HTMLUListElement>("[data-grade]");
+  const botaoMais = document.querySelector<HTMLButtonElement>("[data-mais]");
+  const contagem = document.querySelector<HTMLElement>("[data-contagem]");
+  const blocos = [...document.querySelectorAll<HTMLTemplateElement>("template[data-bloco]")];
+  const total = grade ? grade.children.length + blocos.reduce((n, t) => n + t.content.children.length, 0) : 0;
+
+  function marcarCarregamento(raiz: ParentNode) {
+    raiz.querySelectorAll<HTMLImageElement>(".foto img").forEach((img) => {
+      const caixa = img.closest(".foto");
+      const pronto = () => caixa?.classList.add("carregada");
+      const falhou = () => caixa?.classList.add("carregada", "com-falha");
+      if (img.complete) (img.naturalWidth ? pronto : falhou)();
+      else {
+        img.addEventListener("load", pronto, { once: true });
+        img.addEventListener("error", falhou, { once: true });
+      }
+    });
+  }
+
+  if (grade) {
+    marcarCarregamento(grade);
+
+    // Carregamento sob demanda: as fotos do <template> só são baixadas quando pedidas.
+    if (botaoMais && blocos.length) {
+      botaoMais.hidden = false;
+      botaoMais.addEventListener("click", () => {
+        const bloco = blocos.shift();
+        if (!bloco) return;
+        const antes = grade.children.length;
+        grade.append(bloco.content.cloneNode(true));
+        marcarCarregamento(grade);
+        if (contagem) contagem.textContent = `Mostrando ${grade.children.length} de ${total} fotos`;
+        if (!blocos.length) botaoMais.hidden = true;
+        grade.children[antes]?.querySelector<HTMLAnchorElement>("a")?.focus();
+      });
+    }
+
+    // Ampliação com <dialog>: Esc fecha, setas navegam, foco volta para a foto de origem.
+    const dialogo = document.querySelector<HTMLDialogElement>("[data-ampliacao]")!;
+    const moldura = dialogo.querySelector<HTMLElement>("[data-moldura]")!;
+    const img = dialogo.querySelector<HTMLImageElement>("[data-imagem-ampliada]")!;
+    const posicao = dialogo.querySelector<HTMLElement>("[data-posicao]")!;
+    let atual = 0;
+    let origem: HTMLElement | null = null;
+
+    const links = () => [...grade.querySelectorAll<HTMLAnchorElement>("a.foto")];
+
+    function mostrar(indice: number) {
+      const lista = links();
+      if (!lista.length) return;
+      atual = (indice + lista.length) % lista.length;
+      const link = lista[atual]!;
+      moldura.classList.remove("carregada", "com-falha");
+      img.removeAttribute("src");
+      img.srcset = link.dataset["srcset"] ?? "";
+      img.sizes = "(min-width: 64rem) 60rem, 100vw";
+      img.src = link.href;
+      img.alt = link.dataset["alt"] ?? "";
+      posicao.textContent = `Foto ${atual + 1} de ${lista.length}`;
+    }
+    img.addEventListener("load", () => moldura.classList.add("carregada"));
+    img.addEventListener("error", () => moldura.classList.add("carregada", "com-falha"));
+
+    grade.addEventListener("click", (e) => {
+      const link = (e.target as HTMLElement).closest<HTMLAnchorElement>("a.foto");
+      if (!link) return;
+      e.preventDefault();
+      origem = link;
+      mostrar(links().indexOf(link));
+      dialogo.showModal();
+    });
+    dialogo.querySelector("[data-anterior]")!.addEventListener("click", () => mostrar(atual - 1));
+    dialogo.querySelector("[data-proxima]")!.addEventListener("click", () => mostrar(atual + 1));
+    dialogo.querySelector("[data-fechar]")!.addEventListener("click", () => dialogo.close());
+    dialogo.addEventListener("click", (e) => {
+      if (e.target === dialogo) dialogo.close();
+    });
+    dialogo.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") mostrar(atual - 1);
+      if (e.key === "ArrowRight") mostrar(atual + 1);
+    });
+    let inicioX = 0;
+    dialogo.addEventListener("touchstart", (e) => (inicioX = e.touches[0]?.clientX ?? 0), { passive: true });
+    dialogo.addEventListener("touchend", (e) => {
+      const dx = (e.changedTouches[0]?.clientX ?? 0) - inicioX;
+      if (Math.abs(dx) > 50) mostrar(dx < 0 ? atual + 1 : atual - 1);
+    });
+    dialogo.addEventListener("close", () => {
+      img.removeAttribute("src");
+      origem?.focus();
+    });
+  }
+</script>
+
+<style>
+  .grade {
+    list-style: none;
+    display: grid;
+    gap: var(--e-3);
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 40rem) {
+    .grade {
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--e-4);
+    }
+  }
+  @media (min-width: 64rem) {
+    .grade {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .foto {
+    display: block;
+    aspect-ratio: 3 / 2;
+    border-radius: var(--raio);
+  }
+  .foto :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .foto:hover :global(img) {
+    opacity: 0.92;
+  }
+  .falha,
+  .falha-ampliada {
+    display: none;
+  }
+  .foto.com-falha .falha,
+  .com-falha .falha-ampliada {
+    display: flex;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    align-items: center;
+    justify-content: center;
+    padding: var(--e-4);
+    text-align: center;
+    background: var(--n-100);
+    color: var(--n-700);
+    font-size: var(--t-1);
+  }
+  .mais {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--e-3) var(--e-6);
+    margin-top: var(--e-8);
+  }
+  .contagem {
+    color: var(--n-600);
+    font-size: var(--t-1);
+    flex-basis: 100%;
+  }
+  .vazio {
+    max-width: var(--largura-texto);
+    padding: var(--e-6);
+    border: var(--borda);
+    border-radius: var(--raio);
+    background: var(--n-100);
+  }
+
+  .ampliacao {
+    width: min(64rem, 100%);
+    max-height: 100dvh;
+    padding: 0;
+    border: 0;
+    background: var(--n-900);
+    color: var(--n-50);
+  }
+  .ampliacao::backdrop {
+    background: rgb(26 31 27 / 0.92);
+  }
+  .moldura {
+    aspect-ratio: 3 / 2;
+    background-color: var(--n-700);
+  }
+  .moldura img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .controles {
+    display: flex;
+    align-items: center;
+    gap: var(--e-2);
+    padding: var(--e-2);
+  }
+  .posicao {
+    margin-right: auto;
+    padding-inline: var(--e-2);
+    font-size: var(--t-1);
+    order: -1;
+  }
+  .ctrl {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--alvo-min);
+    height: var(--alvo-min);
+    border: 1px solid var(--n-500);
+    border-radius: var(--raio);
+    background: transparent;
+    color: var(--n-50);
+    cursor: pointer;
+  }
+  .ctrl:hover {
+    border-color: var(--n-50);
+  }
+</style>

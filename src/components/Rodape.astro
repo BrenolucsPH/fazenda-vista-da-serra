@@ -1,0 +1,69 @@
+---
+import { site } from "../content/site";
+const ano = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", year: "numeric" }).format(new Date());
+---
+<footer class="rodape">
+  <div class="container grade">
+    <div>
+      <p class="nome">{site.nome}</p>
+      <p>Eventos e hospedagem em {site.cidade}</p>
+      {site.controlador.razaoSocial && <p>{site.controlador.razaoSocial}{site.controlador.cnpj && `, CNPJ ${site.controlador.cnpj}`}</p>}
+    </div>
+    <nav aria-label="Rodapé">
+      <ul>
+        <li><a href="/privacidade/">Política de Privacidade</a></li>
+        <li><a href="/termos/">Termos de Uso</a></li>
+        <li><a href="/privacidade/#cookies" data-abrir-preferencias>Preferências de cookies</a></li>
+        <li>
+          <a href={`https://www.instagram.com/${site.contato.instagram}/`} target="_blank" rel="noopener noreferrer">
+            Instagram<span class="visualmente-oculto"> (abre em nova aba)</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+  <div class="container">
+    <p class="copy">© {ano} {site.nome}</p>
+  </div>
+</footer>
+
+<style>
+  .rodape {
+    background: var(--cor-marca);
+    color: var(--n-200);
+    padding-block: var(--e-12) var(--e-8);
+    font-size: var(--t-1);
+  }
+  .grade {
+    display: grid;
+    gap: var(--e-8);
+  }
+  @media (min-width: 48rem) {
+    .grade {
+      grid-template-columns: 1fr auto;
+    }
+  }
+  .nome {
+    font-family: var(--fonte-titulo);
+    font-size: var(--t-3);
+    color: var(--n-50);
+    margin-bottom: var(--e-2);
+  }
+  ul {
+    list-style: none;
+    display: grid;
+    gap: 0;
+  }
+  a {
+    color: var(--n-50);
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--alvo-min);
+  }
+  .copy {
+    margin-top: var(--e-8);
+    padding-top: var(--e-4);
+    border-top: 1px solid rgb(246 247 245 / 0.25);
+    color: var(--n-300);
+  }
+</style>

@@ -1,0 +1,119 @@
+---
+import Icone from "./Icone.astro";
+import { site } from "../content/site";
+const { lat, lng } = site.contato.coordenadas;
+const embed = `https://www.google.com/maps?q=${lat},${lng}&z=13&output=embed`;
+---
+<!-- Mapa sob demanda: o iframe do Google (que grava cookies) só existe depois do aceite (LGPD-04). -->
+<div class="mapa" data-mapa data-embed={embed}>
+  <div class="aviso" data-aviso>
+    <p><strong>Mapa desligado.</strong> Ao carregar o mapa, o Google pode gravar cookies e receber seu endereço IP.</p>
+    <label class="lembrar">
+      <input type="checkbox" data-lembrar />
+      Lembrar minha escolha neste navegador
+    </label>
+    <div class="acoes">
+      <button type="button" class="botao botao-secundario" data-carregar hidden>Carregar mapa aqui</button>
+      <a class="link-texto" href={site.contato.mapsLink} target="_blank" rel="noopener noreferrer">
+        <Icone nome="mapa" />&nbsp;Abrir no Google Maps<span class="visualmente-oculto"> (abre em nova aba)</span>
+      </a>
+    </div>
+  </div>
+  <div class="moldura skeleton" data-moldura hidden></div>
+  <p class="erro" data-erro hidden>
+    O mapa demorou demais para responder. <a href={site.contato.mapsLink} target="_blank" rel="noopener noreferrer">Abra a localização no Google Maps</a>.
+  </p>
+</div>
+
+<script>
+  import { lerConsentimento, salvarConsentimento, EVENTO, type Consentimento } from "../scripts/consentimento";
+
+  const raiz = document.querySelector<HTMLElement>("[data-mapa]");
+  if (raiz) {
+    const aviso = raiz.querySelector<HTMLElement>("[data-aviso]")!;
+    const moldura = raiz.querySelector<HTMLElement>("[data-moldura]")!;
+    const erro = raiz.querySelector<HTMLElement>("[data-erro]")!;
+    const botao = raiz.querySelector<HTMLButtonElement>("[data-carregar]")!;
+    const lembrar = raiz.querySelector<HTMLInputElement>("[data-lembrar]")!;
+    botao.hidden = false;
+
+    function carregar() {
+      if (moldura.querySelector("iframe")) return;
+      const iframe = document.createElement("iframe");
+      iframe.src = raiz!.dataset["embed"]!;
+      iframe.title = "Mapa com a localização da Fazenda Vista da Serra";
+      iframe.loading = "lazy";
+      iframe.referrerPolicy = "strict-origin-when-cross-origin";
+      iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox");
+      // EXT-09 / PERF-17: se o serviço não responder em 15s, mostra alternativa em vez de travar.
+      const limite = window.setTimeout(() => {
+        moldura.hidden = true;
+        erro.hidden = false;
+      }, 15000);
+      iframe.addEventListener("load", () => {
+        window.clearTimeout(limite);
+        moldura.classList.add("carregada");
+      });
+      moldura.append(iframe);
+      moldura.hidden = false;
+      aviso.hidden = true;
+    }
+
+    function descarregar() {
+      moldura.replaceChildren();
+      moldura.classList.remove("carregada");
+      moldura.hidden = true;
+      erro.hidden = true;
+      aviso.hidden = false;
+    }
+
+    botao.addEventListener("click", () => salvarConsentimento(true, lembrar.checked));
+    document.addEventListener(EVENTO, (e) => ((e as CustomEvent<Consentimento>).detail.mapas ? carregar() : descarregar()));
+    if (lerConsentimento()?.mapas) carregar();
+  }
+</script>
+
+<style>
+  .mapa {
+    border: var(--borda);
+    border-radius: var(--raio);
+    background: var(--n-100);
+    overflow: hidden;
+  }
+  .aviso,
+  .erro {
+    padding: var(--e-6);
+  }
+  .aviso p {
+    font-size: var(--t-1);
+  }
+  .lembrar {
+    display: flex;
+    align-items: center;
+    gap: var(--e-3);
+    min-height: var(--alvo-min);
+    margin-top: var(--e-3);
+    font-size: var(--t-1);
+    cursor: pointer;
+  }
+  .lembrar input {
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: var(--cor-marca);
+  }
+  .acoes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--e-3) var(--e-6);
+    margin-top: var(--e-3);
+  }
+  .moldura {
+    aspect-ratio: 4 / 3;
+  }
+  .moldura :global(iframe) {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+</style>

@@ -1,0 +1,90 @@
+---
+// MODELO: revisar com advogado antes de publicar (LGPD-01).
+import Legal from "../layouts/Legal.astro";
+import { site } from "../content/site";
+import { formatarTelefoneBR, linkWhatsApp } from "../lib/contato";
+const c = site.controlador;
+const canalPrivacidade = c.emailPrivacidade;
+---
+<Legal titulo="Política de Privacidade" descricao="Como o site da Fazenda Vista da Serra trata dados pessoais e cookies, e como exercer seus direitos pela LGPD.">
+  <p>Esta política explica, em linguagem simples, quais dados este site trata, por que e quais são os seus direitos pela Lei Geral de Proteção de Dados (Lei 13.709/2018).</p>
+
+  <h2>Quem é o responsável</h2>
+  <p>
+    {site.nome}{c.razaoSocial && `, ${c.razaoSocial}`}{c.cnpj && `, CNPJ ${c.cnpj}`}, {site.cidade}.
+  </p>
+  <p>
+    Canal para assuntos de privacidade (encarregado):{" "}
+    {
+      canalPrivacidade ? (
+        <a href={`mailto:${canalPrivacidade}`}>{canalPrivacidade}</a>
+      ) : (
+        <a href={linkWhatsApp(site.contato.whatsapp, "Olá! Tenho uma solicitação sobre privacidade e dados pessoais.")} target="_blank" rel="noopener noreferrer">
+          WhatsApp {formatarTelefoneBR(site.contato.whatsapp)}<span class="visualmente-oculto"> (abre em nova aba)</span>
+        </a>
+      )
+    }
+    .
+  </p>
+
+  <h2>Resumo</h2>
+  <ul>
+    <li>O site não tem cadastro, login, formulário que envie dados para nós, ferramentas de análise ou anúncios.</li>
+    <li>O site não grava cookies próprios.</li>
+    <li>O mapa do Google só é carregado se você permitir.</li>
+  </ul>
+
+  <h2>Dados tratados e finalidades</h2>
+  <ul>
+    <li>
+      <strong>Pedido de orçamento.</strong> O tipo de celebração, a data e o número de convidados que você escolhe servem apenas para montar o texto da mensagem
+      no seu próprio navegador. Esses dados não são enviados a nenhum servidor nosso. Eles só saem do seu aparelho quando você toca em "Enviar pelo WhatsApp",
+      e então vão para o WhatsApp, onde você decide se envia a mensagem. A conversa passa a seguir também a política de privacidade do WhatsApp (Meta).
+      Base legal: procedimentos preliminares a contrato, a pedido do titular (art. 7º, V).
+    </li>
+    <li>
+      <strong>Conversas pelo WhatsApp e Instagram.</strong> Seu nome, telefone e o conteúdo da conversa são usados para responder ao seu pedido e organizar o
+      evento ou a hospedagem. Base legal: procedimentos preliminares e execução de contrato (art. 7º, V). Guardamos as conversas enquanto durar o
+      atendimento e, se houver contrato, pelo prazo legal de guarda de documentos fiscais e contratuais.
+    </li>
+    <li>
+      <strong>Registros técnicos de acesso.</strong> Como qualquer site, a hospedagem (Cloudflare) processa o endereço IP e dados do navegador para entregar
+      as páginas e proteger o site contra ataques. Base legal: legítimo interesse (art. 7º, IX) e o Marco Civil da Internet. Não usamos esses dados para
+      identificar ou traçar o perfil de visitantes.
+    </li>
+  </ul>
+
+  <h2 id="cookies">Cookies e armazenamento no navegador</h2>
+  <ul>
+    <li><strong>Estritamente necessário:</strong> a sua escolha sobre o mapa fica salva no armazenamento local do seu navegador (não é cookie e não identifica você). Você pode apagá-la a qualquer momento.</li>
+    <li><strong>Mapa do Google (opcional):</strong> ao carregar o mapa, o Google pode gravar cookies e receber seu IP, conforme a política de privacidade do Google. Nada é carregado antes da sua permissão.</li>
+  </ul>
+  <p>Para mudar a sua escolha, use o link <a href="#cookies" data-abrir-preferencias>Preferências de cookies</a>, também disponível no rodapé de todas as páginas.</p>
+
+  <h2>Compartilhamento e transferência internacional</h2>
+  <p>
+    Não vendemos nem cedemos dados. Os serviços abaixo podem tratar dados fora do Brasil, com as garantias previstas nos termos de cada empresa (art. 33 da LGPD):
+  </p>
+  <ul>
+    <li>Cloudflare (hospedagem e entrega do site);</li>
+    <li>WhatsApp e Instagram (Meta), quando você inicia uma conversa;</li>
+    <li>Google, se você permitir o mapa;</li>
+    <li>Airbnb, se você abrir o anúncio da casa.</li>
+  </ul>
+
+  <h2>Seus direitos</h2>
+  <p>
+    Você pode pedir a confirmação de que tratamos seus dados, o acesso a eles, a correção, a anonimização, a portabilidade, a exclusão, informações sobre
+    compartilhamento e a revogação do consentimento (art. 18 da LGPD). Faça o pedido pelo canal de privacidade acima. Respondemos em até 15 dias. Você também
+    pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).
+  </p>
+
+  <h2>Crianças e adolescentes</h2>
+  <p>O site não coleta dados de crianças. Pedidos de orçamento para festas de 15 anos devem ser feitos pelos pais ou responsáveis.</p>
+
+  <h2>Incidentes de segurança</h2>
+  <p>Se houver um incidente que possa trazer risco ou dano relevante, comunicaremos a ANPD e as pessoas afetadas no prazo previsto em regulamento.</p>
+
+  <h2>Mudanças nesta política</h2>
+  <p>Quando esta política mudar, a versão e a data no topo da página serão atualizadas.</p>
+</Legal>

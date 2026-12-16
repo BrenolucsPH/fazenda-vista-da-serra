@@ -1,0 +1,337 @@
+---
+import Icone from "./Icone.astro";
+import Mapa from "./Mapa.astro";
+import { site } from "../content/site";
+import { formatarTelefoneBR, hojeISO, linkWhatsApp, montarMensagem } from "../lib/contato";
+
+const mensagemPadrao = montarMensagem({ tipo: "", data: "", convidados: "" }, site.nome);
+const telefone = formatarTelefoneBR(site.contato.whatsapp);
+---
+<section class="secao" id="contato" aria-labelledby="contato-titulo">
+  <div class="container grade">
+    <div>
+      <div class="cabecalho-secao">
+        <h2 id="contato-titulo">Peça um orçamento</h2>
+        <p>Conte o que você está planejando. A mensagem é montada aqui e enviada pelo seu WhatsApp. Leva menos de 1 minuto.</p>
+      </div>
+
+      <!--
+        Sem JavaScript, o formulário ainda abre o WhatsApp com uma mensagem padrão.
+        Os dados não passam por servidor nosso: vão direto do navegador para o WhatsApp, quando a pessoa envia.
+      -->
+      <form
+        class="formulario"
+        action={linkWhatsApp(site.contato.whatsapp)}
+        method="get"
+        target="_blank"
+        {...{ rel: "noopener noreferrer" }}
+        novalidate
+        data-orcamento
+        data-numero={site.contato.whatsapp}
+        data-nome={site.nome}
+        data-tipos={JSON.stringify(site.tiposDeContato)}
+      >
+        <input type="hidden" name="text" value={mensagemPadrao} data-texto />
+
+        <fieldset class="campo">
+          <legend>Tipo de celebração <span class="obrigatorio">(obrigatório)</span></legend>
+          <div class="opcoes">
+            {
+              site.tiposDeContato.map((tipo, i) => (
+                <label class="opcao">
+                  <input type="radio" name="tipo" value={tipo} required aria-describedby="erro-tipo" id={i === 0 ? "campo-tipo" : undefined} />
+                  {tipo}
+                </label>
+              ))
+            }
+          </div>
+          <p class="erro" id="erro-tipo" data-erro="tipo"></p>
+        </fieldset>
+
+        <div class="lado-a-lado">
+          <div class="campo">
+            <label for="campo-data">Data aproximada <span class="opcional">(opcional)</span></label>
+            <input id="campo-data" type="date" min={hojeISO()} aria-describedby="erro-data" data-campo="data" />
+            <p class="erro" id="erro-data" data-erro="data"></p>
+          </div>
+          <div class="campo">
+            <label for="campo-convidados">Convidados <span class="opcional">(opcional)</span></label>
+            <input id="campo-convidados" type="text" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="Ex.: 120" aria-describedby="erro-convidados" data-campo="convidados" />
+            <p class="erro" id="erro-convidados" data-erro="convidados"></p>
+          </div>
+        </div>
+
+        <div class="previa">
+          <p class="previa-rotulo" id="previa-rotulo">Mensagem que será enviada</p>
+          <output class="previa-texto" aria-labelledby="previa-rotulo" data-previa>{mensagemPadrao}</output>
+        </div>
+
+        <button type="submit" class="botao botao-principal enviar">
+          <Icone nome="mensagem" />Enviar pelo WhatsApp<span class="visualmente-oculto"> (abre em nova aba)</span>
+        </button>
+        <p class="sucesso" role="status" data-sucesso></p>
+      </form>
+    </div>
+
+    <aside class="canais" aria-labelledby="canais-titulo">
+      <h3 id="canais-titulo">Outros canais</h3>
+      <dl>
+        <div>
+          <dt>WhatsApp</dt>
+          <dd><a href={linkWhatsApp(site.contato.whatsapp)} target="_blank" rel="noopener noreferrer">{telefone}<span class="visualmente-oculto"> (abre em nova aba)</span></a></dd>
+        </div>
+        <div>
+          <dt>Instagram</dt>
+          <dd><a href={`https://www.instagram.com/${site.contato.instagram}/`} target="_blank" rel="noopener noreferrer">@{site.contato.instagram}<span class="visualmente-oculto"> (abre em nova aba)</span></a></dd>
+        </div>
+        {
+          site.contato.email && (
+            <div>
+              <dt>E-mail</dt>
+              <dd><a href={`mailto:${site.contato.email}`}>{site.contato.email}</a></dd>
+            </div>
+          )
+        }
+        <div>
+          <dt>Hospedagem</dt>
+          <dd><a href={site.contato.airbnb} target="_blank" rel="noopener noreferrer">Reservar pelo Airbnb<span class="visualmente-oculto"> (abre em nova aba)</span></a></dd>
+        </div>
+        <div>
+          <dt>Endereço</dt>
+          <dd>{site.localidade}</dd>
+        </div>
+      </dl>
+      <Mapa />
+    </aside>
+  </div>
+</section>
+
+<script>
+  import { hojeISO, linkWhatsApp, montarMensagem, validarContato, type DadosContato, type ErrosContato } from "../lib/contato";
+
+  const form = document.querySelector<HTMLFormElement>("[data-orcamento]");
+  if (form) {
+    const numero = form.dataset["numero"]!;
+    const nome = form.dataset["nome"]!;
+    const tipos = JSON.parse(form.dataset["tipos"]!) as string[];
+    const texto = form.querySelector<HTMLInputElement>("[data-texto]")!;
+    const previa = form.querySelector<HTMLOutputElement>("[data-previa]")!;
+    const sucesso = form.querySelector<HTMLElement>("[data-sucesso]")!;
+    const data = form.querySelector<HTMLInputElement>('[data-campo="data"]')!;
+    const convidados = form.querySelector<HTMLInputElement>('[data-campo="convidados"]')!;
+    let tentouEnviar = false;
+    // O HTML é gerado no build; a data mínima é recalculada no fuso de São Paulo ao abrir a página.
+    data.min = hojeISO();
+
+    const ler = (): DadosContato => ({
+      tipo: form.querySelector<HTMLInputElement>('input[name="tipo"]:checked')?.value ?? "",
+      data: data.value,
+      convidados: convidados.value,
+    });
+
+    function mostrarErros(erros: ErrosContato, somente?: keyof DadosContato) {
+      (["tipo", "data", "convidados"] as const).forEach((campo) => {
+        if (somente && campo !== somente) return;
+        const alvo = form!.querySelector<HTMLElement>(`[data-erro="${campo}"]`)!;
+        const msg = erros[campo] ?? "";
+        alvo.textContent = msg;
+        const entradas = campo === "tipo" ? form!.querySelectorAll<HTMLInputElement>('input[name="tipo"]') : [campo === "data" ? data : convidados];
+        entradas.forEach((el) => (msg ? el.setAttribute("aria-invalid", "true") : el.removeAttribute("aria-invalid")));
+      });
+    }
+
+    function atualizar() {
+      const msg = montarMensagem(ler(), nome);
+      previa.value = msg;
+      texto.value = msg;
+      sucesso.textContent = "";
+    }
+
+    form.addEventListener("input", () => {
+      atualizar();
+      if (tentouEnviar) mostrarErros(validarContato(ler(), tipos));
+    });
+    // Validação em tempo real ao sair do campo (UX-19).
+    [data, convidados].forEach((el) =>
+      el.addEventListener("blur", () => {
+        if (el.value) mostrarErros(validarContato(ler(), tipos), el === data ? "data" : "convidados");
+      }),
+    );
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      tentouEnviar = true;
+      const dados = ler();
+      const erros = validarContato(dados, tipos);
+      mostrarErros(erros);
+      if (Object.keys(erros).length) {
+        // Foco no primeiro campo com erro (UX-20).
+        const primeiro = erros.tipo ? form.querySelector<HTMLInputElement>('input[name="tipo"]') : erros.data ? data : convidados;
+        primeiro?.focus();
+        return;
+      }
+      const url = linkWhatsApp(numero, montarMensagem(dados, nome));
+      const a = document.createElement("a");
+      a.href = url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.click();
+      sucesso.replaceChildren(
+        "Pronto! Abrimos o WhatsApp com a sua mensagem. É só tocar em enviar por lá. Se ele não abriu, ",
+        Object.assign(document.createElement("a"), { href: url, target: "_blank", rel: "noopener noreferrer", textContent: "toque aqui para abrir" }),
+        ".",
+      );
+    });
+  }
+</script>
+
+<style>
+  .grade {
+    display: grid;
+    gap: var(--e-12);
+  }
+  @media (min-width: 64rem) {
+    .grade {
+      grid-template-columns: 3fr 2fr;
+      gap: var(--e-16);
+    }
+  }
+  .formulario {
+    display: grid;
+    gap: var(--e-6);
+    max-width: var(--largura-texto);
+  }
+  .campo {
+    display: grid;
+    gap: var(--e-2);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  legend,
+  .campo > label {
+    font-weight: 700;
+    padding: 0;
+    margin-bottom: var(--e-2);
+  }
+  .obrigatorio,
+  .opcional {
+    font-weight: 400;
+    color: var(--n-600);
+  }
+  .opcoes {
+    display: grid;
+    gap: var(--e-1);
+  }
+  @media (min-width: 40rem) {
+    .opcoes {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .opcao {
+    display: flex;
+    align-items: center;
+    gap: var(--e-3);
+    min-height: var(--alvo-min);
+    cursor: pointer;
+  }
+  .opcao input {
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: var(--cor-marca);
+  }
+  .lado-a-lado {
+    display: grid;
+    gap: var(--e-6);
+  }
+  @media (min-width: 40rem) {
+    .lado-a-lado {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  input[type="date"],
+  input[type="text"] {
+    min-height: var(--alvo-min);
+    padding: var(--e-2) var(--e-3);
+    border: 1px solid var(--n-500);
+    border-radius: var(--raio);
+    background: #fff;
+    color: var(--n-900);
+    font: inherit;
+    width: 100%;
+  }
+  input[aria-invalid="true"] {
+    border-color: var(--cor-erro);
+    border-width: 2px;
+  }
+  .erro {
+    color: var(--cor-erro);
+    font-size: var(--t-1);
+    font-weight: 700;
+  }
+  .erro:empty {
+    display: none;
+  }
+  /* Espaço reservado: a mensagem que aparece ao sair do campo não empurra o botão de envio
+     no meio do toque (o clique se perderia). */
+  .lado-a-lado .erro {
+    min-height: 2.8em;
+    line-height: 1.4;
+  }
+  .lado-a-lado .erro:empty {
+    display: block;
+  }
+  .lado-a-lado {
+    row-gap: var(--e-2);
+  }
+  .previa {
+    padding: var(--e-4);
+    border: var(--borda);
+    border-radius: var(--raio);
+    background: var(--n-100);
+  }
+  .previa-rotulo {
+    font-size: var(--t-1);
+    color: var(--n-600);
+    margin-bottom: var(--e-2);
+  }
+  .previa-texto {
+    display: block;
+    white-space: pre-line;
+  }
+  .enviar {
+    justify-self: start;
+  }
+  .sucesso {
+    color: var(--cor-sucesso);
+    font-weight: 700;
+  }
+  .sucesso:empty {
+    display: none;
+  }
+
+  .canais {
+    display: grid;
+    gap: var(--e-6);
+    align-content: start;
+  }
+  dl {
+    display: grid;
+    gap: var(--e-4);
+    margin: 0;
+  }
+  dt {
+    font-size: var(--t-1);
+    color: var(--n-600);
+  }
+  dd {
+    margin: 0;
+  }
+  dd a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--alvo-min);
+    font-weight: 700;
+  }
+</style>

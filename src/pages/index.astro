@@ -1,0 +1,277 @@
+---
+import { Picture } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import Galeria from "../components/Galeria.astro";
+import Contato from "../components/Contato.astro";
+import Icone from "../components/Icone.astro";
+import { site } from "../content/site";
+import heroImg from "../assets/hero-exemplo.jpg";
+import sobreImg from "../assets/sobre-exemplo.jpg";
+// Ao trocar pelas fotos reais, mude para false (DES-24).
+const heroExemplo = true;
+const sobreExemplo = true;
+---
+<Base
+  titulo="Início"
+  descricao="Fazenda Vista da Serra: espaço de eventos com hospedagem em Igarapé – MG, com vista para a Serra da Pedra Grande. Casamentos, 15 anos, confraternizações e casa para temporada."
+>
+  <section class="hero" id="inicio" aria-labelledby="titulo-principal">
+    <div class="container hero-grade">
+      <div class="hero-texto">
+        <h1 id="titulo-principal">{site.nome}</h1>
+        <p class="lead">Espaço de eventos com hospedagem em Igarapé, Minas Gerais, de frente para a Serra da Pedra Grande.</p>
+        <div class="hero-acoes">
+          <a class="botao botao-principal" href="#contato">Pedir orçamento</a>
+          <a class="link-texto" href="#fotos">Ver fotos</a>
+        </div>
+      </div>
+      <figure class="hero-foto">
+        <div class="skeleton moldura">
+          <Picture
+            src={heroImg}
+            formats={["avif", "webp"]}
+            widths={[480, 720, 960, 1280, 1600]}
+            sizes="(min-width: 56rem) 55vw, 100vw"
+            alt="Ilustração de serras em camadas ao amanhecer, usada como exemplo até a foto real da fazenda ser adicionada"
+            loading="eager"
+            fetchpriority="high"
+          />
+        </div>
+        {heroExemplo && <figcaption>Imagem ilustrativa</figcaption>}
+      </figure>
+    </div>
+  </section>
+
+  <section class="secao" id="espaco" aria-labelledby="espaco-titulo">
+    <div class="container">
+      <div class="cabecalho-secao">
+        <h2 id="espaco-titulo">Eventos e hospedagem no mesmo lugar</h2>
+        <p>Celebre na fazenda e hospede a família e os amigos na própria casa.</p>
+      </div>
+      <div class="painel">
+        <div class="bloco">
+          <h3>Celebrações que recebemos</h3>
+          <ul class="lista">
+            {site.eventos.map((e) => <li>{e}</li>)}
+          </ul>
+          <p class="nota">Datas livres e valores são combinados diretamente com a equipe.</p>
+          <a class="link-texto" href="#contato">Consultar uma data</a>
+        </div>
+        <div class="bloco">
+          <h3>Casa para temporada</h3>
+          <ul class="numeros">
+            {
+              site.hospedagem.numeros.map((n) => (
+                <li>
+                  <span class="valor">{n.valor}</span> <span class="rotulo">{n.rotulo}</span>
+                </li>
+              ))
+            }
+          </ul>
+          <ul class="lista">
+            {site.hospedagem.comodidades.map((c) => <li>{c}</li>)}
+          </ul>
+          <p class="nota">Capacidade e comodidades conforme o anúncio da casa no Airbnb.</p>
+          <a class="link-texto" href={site.contato.airbnb} target="_blank" rel="noopener noreferrer">
+            Ver disponibilidade no Airbnb&nbsp;<Icone nome="externo" /><span class="visualmente-oculto"> (abre em nova aba)</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Galeria />
+
+  <section class="secao" id="sobre" aria-labelledby="sobre-titulo">
+    <div class="container sobre-grade">
+      <div class="sobre-texto">
+        <h2 id="sobre-titulo">Sobre nós</h2>
+        <p>
+          A Fazenda Vista da Serra fica no Condomínio Vista da Serra, em Igarapé, na região metropolitana de Belo Horizonte. A vista é para a Serra da
+          Pedra Grande, referência de ecoturismo da cidade.
+        </p>
+        <p>
+          Recebemos casamentos, festas de 15 anos, confraternizações de empresas e celebrações de fim de ano. A casa também é alugada por temporada, para
+          quem quer passar alguns dias perto da natureza: acordar com o nascer do sol, um bom café e pão de queijo quentinho.
+        </p>
+      </div>
+      <figure class="sobre-foto">
+        <div class="skeleton moldura">
+          <Picture
+            src={sobreImg}
+            formats={["avif", "webp"]}
+            widths={[400, 640, 900]}
+            sizes="(min-width: 56rem) 26rem, 92vw"
+            alt="Ilustração de serras em camadas, usada como exemplo até a foto real ser adicionada"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        {sobreExemplo && <figcaption>Imagem ilustrativa</figcaption>}
+      </figure>
+    </div>
+  </section>
+
+  <Contato />
+</Base>
+
+<style>
+  .hero {
+    padding-block: var(--e-8) var(--e-16);
+  }
+  .hero-grade {
+    display: grid;
+    gap: var(--e-8);
+  }
+  .hero-texto {
+    display: grid;
+    gap: var(--e-6);
+    align-content: center;
+  }
+  .lead {
+    font-size: var(--t-3);
+    line-height: 1.4;
+    color: var(--n-700);
+    max-width: 30rem;
+  }
+  .hero-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--e-3) var(--e-6);
+  }
+  .hero-foto,
+  .sobre-foto {
+    margin: 0;
+  }
+  .moldura {
+    border-radius: var(--raio);
+  }
+  .hero-foto .moldura {
+    aspect-ratio: 4 / 3;
+  }
+  .moldura :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  figcaption {
+    margin-top: var(--e-2);
+    font-size: var(--t-1);
+    color: var(--n-600);
+  }
+  /* No celular a foto vem primeiro: o local é o que o visitante quer ver. */
+  .hero-foto {
+    order: -1;
+  }
+  @media (min-width: 56rem) {
+    .hero {
+      padding-block: var(--e-16) var(--e-24);
+    }
+    .hero-grade {
+      grid-template-columns: 5fr 6fr;
+      gap: var(--e-12);
+      align-items: center;
+    }
+    .hero-foto {
+      order: 0;
+    }
+  }
+
+  .painel {
+    display: grid;
+    border: var(--borda);
+    border-radius: var(--raio);
+    background: #fff;
+  }
+  .bloco {
+    display: grid;
+    gap: var(--e-4);
+    align-content: start;
+    padding: var(--e-6);
+  }
+  .bloco + .bloco {
+    border-top: var(--borda);
+  }
+  @media (min-width: 48rem) {
+    .painel {
+      grid-template-columns: 1fr 1fr;
+    }
+    .bloco {
+      padding: var(--e-8);
+    }
+    .bloco + .bloco {
+      border-top: 0;
+      border-left: var(--borda);
+    }
+  }
+  .lista {
+    list-style: none;
+    display: grid;
+  }
+  .lista li {
+    padding-block: var(--e-2);
+    border-bottom: 1px solid var(--n-200);
+  }
+  .lista li:last-child {
+    border-bottom: 0;
+  }
+  .numeros {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--e-4);
+    margin: 0;
+  }
+  @media (min-width: 30rem) {
+    .numeros {
+      grid-template-columns: repeat(4, auto);
+      justify-content: start;
+      gap: var(--e-6);
+    }
+  }
+  .numeros {
+    list-style: none;
+  }
+  .numeros li {
+    display: grid;
+  }
+  .valor {
+    font-family: var(--fonte-titulo);
+    font-size: var(--t-4);
+    line-height: 1;
+    color: var(--cor-marca);
+  }
+  .rotulo {
+    font-size: var(--t-1);
+    color: var(--n-600);
+  }
+  .nota {
+    font-size: var(--t-1);
+    color: var(--n-600);
+  }
+
+  .sobre-grade {
+    display: grid;
+    gap: var(--e-8);
+  }
+  .sobre-texto {
+    display: grid;
+    gap: var(--e-4);
+    max-width: var(--largura-texto);
+    align-content: start;
+  }
+  .sobre-texto h2 {
+    margin-bottom: var(--e-2);
+  }
+  .sobre-foto .moldura {
+    aspect-ratio: 4 / 5;
+    max-width: 26rem;
+  }
+  @media (min-width: 56rem) {
+    .sobre-grade {
+      grid-template-columns: 1fr auto;
+      gap: var(--e-16);
+      align-items: start;
+    }
+  }
+</style>

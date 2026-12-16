@@ -1,0 +1,108 @@
+---
+import Icone from "./Icone.astro";
+---
+<dialog class="preferencias" aria-labelledby="pref-titulo" data-preferencias>
+  <div class="cabeca">
+    <h2 id="pref-titulo">Preferências de cookies</h2>
+    <button type="button" class="fechar" data-fechar aria-label="Fechar"><Icone nome="fechar" /></button>
+  </div>
+  <p>Este site não usa cookies de análise nem de publicidade.</p>
+  <p>A única opção é o <strong>mapa do Google</strong>: quando você o carrega, o Google pode gravar cookies e receber seu endereço IP. Sem permissão, o mapa não é carregado.</p>
+  <p class="estado" aria-live="polite" data-estado></p>
+  <div class="acoes">
+    <button type="button" class="botao botao-secundario" data-escolha="nao">Recusar mapa do Google</button>
+    <button type="button" class="botao botao-secundario" data-escolha="sim">Permitir mapa do Google</button>
+  </div>
+  <p class="nota">Detalhes na <a href="/privacidade/#cookies">Política de Privacidade</a>.</p>
+</dialog>
+
+<script>
+  import { lerConsentimento, salvarConsentimento } from "../scripts/consentimento";
+
+  const dialogo = document.querySelector<HTMLDialogElement>("[data-preferencias]");
+  const estado = dialogo?.querySelector<HTMLElement>("[data-estado]");
+  let origem: HTMLElement | null = null;
+
+  function atualizarEstado() {
+    if (!estado) return;
+    const c = lerConsentimento();
+    estado.textContent = c === null ? "Situação atual: nenhuma escolha registrada (mapa desligado)." : c.mapas ? "Situação atual: mapa do Google permitido." : "Situação atual: mapa do Google recusado.";
+  }
+
+  document.addEventListener("click", (e) => {
+    const gatilho = (e.target as HTMLElement).closest<HTMLElement>("[data-abrir-preferencias]");
+    if (gatilho && dialogo) {
+      e.preventDefault();
+      origem = gatilho;
+      atualizarEstado();
+      dialogo.showModal();
+    }
+  });
+
+  dialogo?.addEventListener("click", (e) => {
+    const alvo = e.target as HTMLElement;
+    const escolha = alvo.closest<HTMLElement>("[data-escolha]")?.dataset["escolha"];
+    if (escolha) {
+      salvarConsentimento(escolha === "sim");
+      atualizarEstado();
+      dialogo.close();
+    } else if (alvo.closest("[data-fechar]") || alvo === dialogo) {
+      dialogo.close();
+    }
+  });
+  dialogo?.addEventListener("close", () => origem?.focus());
+</script>
+
+<style>
+  .preferencias {
+    width: min(32rem, calc(100% - 2rem));
+    padding: var(--e-6);
+    border: var(--borda);
+    border-radius: var(--raio);
+    background: var(--n-50);
+    color: var(--n-900);
+    box-shadow: 0 4px 8px rgb(26 31 27 / 0.12);
+  }
+  .preferencias::backdrop {
+    background: rgb(26 31 27 / 0.5);
+  }
+  .cabeca {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: var(--e-4);
+    margin-bottom: var(--e-4);
+  }
+  h2 {
+    font-size: var(--t-3);
+  }
+  p + p {
+    margin-top: var(--e-3);
+  }
+  .fechar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--alvo-min);
+    height: var(--alvo-min);
+    border: var(--borda);
+    border-radius: var(--raio);
+    background: transparent;
+    color: var(--cor-marca);
+    cursor: pointer;
+  }
+  .estado {
+    font-size: var(--t-1);
+    color: var(--n-600);
+  }
+  .acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-3);
+    margin-top: var(--e-6);
+  }
+  .nota {
+    margin-top: var(--e-4);
+    font-size: var(--t-1);
+  }
+</style>

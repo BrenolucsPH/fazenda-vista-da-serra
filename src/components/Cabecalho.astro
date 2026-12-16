@@ -1,0 +1,187 @@
+---
+import Icone from "./Icone.astro";
+import { site } from "../content/site";
+import { linkWhatsApp } from "../lib/contato";
+
+// Itens que levam a seções reais da página (DES-18). 4 itens + ação principal (UX-01).
+const itens = [
+  { href: "/#espaco", texto: "O espaço" },
+  { href: "/#fotos", texto: "Fotos" },
+  { href: "/#sobre", texto: "Sobre nós" },
+  { href: "/#contato", texto: "Contato" },
+];
+const whats = linkWhatsApp(site.contato.whatsapp, `Olá! Vi o site da ${site.nome} e gostaria de mais informações.`);
+---
+<header class="cabecalho">
+  <div class="container barra">
+    <a class="marca" href="/" aria-label={`${site.nome}, página inicial`}>{site.nome}</a>
+
+    <nav class="nav-desktop" aria-label="Principal">
+      <ul>
+        {itens.map((i) => <li><a href={i.href}>{i.texto}</a></li>)}
+      </ul>
+    </nav>
+    <a class="botao botao-principal cta-desktop" href={whats} target="_blank" rel="noopener noreferrer">
+      Falar no WhatsApp<span class="visualmente-oculto"> (abre em nova aba)</span>
+    </a>
+
+    <!-- <details> funciona sem JavaScript; o script só fecha o menu ao escolher um item ou apertar Esc. -->
+    <details class="nav-movel" data-menu-movel>
+      <summary class="botao-menu" aria-label="Menu">
+        <span class="abrir"><Icone nome="menu" /></span>
+        <span class="fechar"><Icone nome="fechar" /></span>
+      </summary>
+      <nav aria-label="Principal (celular)">
+        <ul>
+          {itens.map((i) => <li><a href={i.href}>{i.texto}</a></li>)}
+        </ul>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<!-- Ação principal na zona do polegar, só no celular (UX-05). -->
+<div class="barra-polegar">
+  <a class="botao botao-principal" href={whats} target="_blank" rel="noopener noreferrer">
+    <Icone nome="mensagem" />Falar no WhatsApp<span class="visualmente-oculto"> (abre em nova aba)</span>
+  </a>
+</div>
+
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>("[data-menu-movel]");
+  if (menu) {
+    menu.addEventListener("click", (e) => {
+      if ((e.target as HTMLElement).closest("a")) menu.open = false;
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && menu.open) {
+        menu.open = false;
+        menu.querySelector("summary")?.focus();
+      }
+    });
+  }
+</script>
+
+<style>
+  .cabecalho {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--n-50);
+    border-bottom: var(--borda);
+  }
+  .barra {
+    display: flex;
+    align-items: center;
+    gap: var(--e-6);
+    min-height: 4rem;
+  }
+  .marca {
+    font-family: var(--fonte-titulo);
+    font-weight: 500;
+    font-size: var(--t-3);
+    color: var(--cor-marca);
+    text-decoration: none;
+    margin-right: auto;
+    min-height: var(--alvo-min);
+    display: inline-flex;
+    align-items: center;
+  }
+  .nav-desktop,
+  .cta-desktop {
+    display: none;
+  }
+  .nav-desktop ul {
+    display: flex;
+    gap: var(--e-2);
+    list-style: none;
+  }
+  .nav-desktop a,
+  .nav-movel a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--alvo-min);
+    padding-inline: var(--e-3);
+    color: var(--n-700);
+    text-decoration: none;
+    font-size: var(--t-1);
+  }
+  .nav-desktop a:hover,
+  .nav-movel a:hover {
+    color: var(--cor-marca);
+    text-decoration: underline;
+  }
+
+  .nav-movel {
+    position: relative;
+  }
+  .botao-menu {
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--alvo-min);
+    height: var(--alvo-min);
+    border: var(--borda);
+    border-radius: var(--raio);
+    cursor: pointer;
+    color: var(--cor-marca);
+  }
+  .botao-menu::-webkit-details-marker {
+    display: none;
+  }
+  .nav-movel .fechar,
+  .nav-movel[open] .abrir {
+    display: none;
+  }
+  .nav-movel[open] .fechar {
+    display: inline-flex;
+  }
+  .nav-movel nav {
+    position: absolute;
+    right: 0;
+    top: calc(100% + var(--e-2));
+    min-width: 14rem;
+    background: var(--n-50);
+    border: var(--borda);
+    border-radius: var(--raio);
+    padding: var(--e-2);
+    box-shadow: 0 4px 8px rgb(26 31 27 / 0.1);
+  }
+  .nav-movel ul {
+    list-style: none;
+  }
+  .nav-movel a {
+    width: 100%;
+    font-size: var(--t-2);
+  }
+
+  .barra-polegar {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 20;
+    padding: var(--e-3) var(--e-4) calc(var(--e-3) + env(safe-area-inset-bottom));
+    background: var(--n-50);
+    border-top: var(--borda);
+  }
+  .barra-polegar .botao {
+    width: 100%;
+  }
+  :global(body) {
+    padding-bottom: 4.5rem;
+  }
+
+  @media (min-width: 56rem) {
+    .nav-desktop,
+    .cta-desktop {
+      display: flex;
+    }
+    .nav-movel,
+    .barra-polegar {
+      display: none;
+    }
+    :global(body) {
+      padding-bottom: 0;
+    }
+  }
+</style>
