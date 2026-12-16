@@ -1,0 +1,52 @@
+/* Design tokens (DES-21, DES-22, DES-23). Contrastes conferidos em docs/CONTRASTE.md. */
+:root {
+  /* Marca: verde-mata. Ação principal: ouro velho (cor de tema do Linktree oficial). */
+  --cor-marca: #23362b;
+  --cor-marca-forte: #182a1f;
+  --cor-acao: #825e27;
+  --cor-acao-forte: #6b4c1e;
+  --cor-sobre-acao: #ffffff;
+
+  /* Neutros: 9 tons de cinza-sálvia frio. */
+  --n-50: #f6f7f5;
+  --n-100: #eceeea;
+  --n-200: #dce1db;
+  --n-300: #c2c9c1;
+  --n-400: #9aa398;
+  --n-500: #727c70;
+  --n-600: #565f55;
+  --n-700: #3f473f;
+  --n-900: #1a1f1b;
+
+  /* Semânticas: só para esse significado. */
+  --cor-erro: #b42318;
+  --cor-aviso: #8a5a00;
+  --cor-sucesso: #2f6b3a;
+
+  /* Tipografia: 2 famílias, 5 tamanhos. */
+  --fonte-titulo: "Alegreya", Georgia, "Times New Roman", serif;
+  --fonte-texto: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+  --t-1: 1rem; /* 16px: legendas, rodapé */
+  --t-2: 1.1875rem; /* 19px: corpo */
+  --t-3: 1.5rem; /* 24px: subtítulos */
+  --t-4: clamp(2rem, 1.5rem + 2vw, 2.75rem); /* títulos de seção */
+  --t-5: clamp(2.75rem, 1.6rem + 5vw, 5.25rem); /* título principal */
+
+  /* Espaçamento em múltiplos de 4px. */
+  --e-1: 0.25rem;
+  --e-2: 0.5rem;
+  --e-3: 0.75rem;
+  --e-4: 1rem;
+  --e-6: 1.5rem;
+  --e-8: 2rem;
+  --e-12: 3rem;
+  --e-16: 4rem;
+  --e-24: 6rem;
+
+  --raio: 6px;
+  --borda: 1px solid var(--n-300);
+  --largura-max: 72rem;
+  --largura-texto: 38rem;
+  --alvo-min: 44px; /* UX-05 */
+  --duracao: 160ms;
+}
