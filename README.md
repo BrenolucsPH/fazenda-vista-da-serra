@@ -34,14 +34,14 @@ npm run build:teste && npm run preview
 npx lighthouse http://localhost:4321/ --view
 ```
 
-## Trocar as imagens ilustrativas pelas fotos reais
-1. Coloque as fotos (JPG, PNG ou WebP, de preferência com 1.800 px ou mais de largura) em `src/assets/galeria/`.
-2. Em `src/content/galeria.ts`, liste cada arquivo com um `alt` que descreva a foto (ex.: "Cerimônia ao ar livre com a Pedra Grande ao fundo") e **sem** `exemplo: true`.
-3. Para a foto principal e a do "Sobre nós", substitua `src/assets/hero-exemplo.jpg` e `src/assets/sobre-exemplo.jpg`, atualize o `alt` em `src/pages/index.astro` e mude `heroExemplo`/`sobreExemplo` para `false`.
-4. Substitua `public/og-image.jpg` (1200×630) por uma foto real: é a imagem que aparece ao compartilhar o link no WhatsApp.
-5. Apague os arquivos `exemplo-*.jpg` que não forem mais usados.
+## Trocar ou adicionar fotos
+1. Coloque a foto (JPG, PNG ou WebP, com 1.080 px ou mais de largura) em `src/assets/galeria/`.
+2. Em `src/content/galeria.ts`, adicione uma linha com o nome do arquivo, um `alt` que descreva a foto (ex.: "Cerimônia ao ar livre com a Pedra Grande ao fundo") e o `foco` da miniatura (`alto`, `centro` ou `baixo`).
+3. A foto de abertura é `src/assets/abertura.jpg` (enquadramento 4:3) e a do "Sobre nós" é `src/assets/sobre.jpg` (4:5). Ao trocar, atualize o `alt` em `src/pages/index.astro`.
+4. `public/og-image.jpg` (1200×630) é a imagem que aparece ao compartilhar o link no WhatsApp.
+5. Antes de publicar uma foto com pessoas, tenha a autorização delas (e dos responsáveis, se forem menores).
 
-O build converte tudo para AVIF/WebP em vários tamanhos automaticamente.
+O build converte tudo para AVIF/WebP em vários tamanhos e recorta as miniaturas automaticamente.
 
 ## Editar textos e contatos
 Tudo fica em `src/content/site.ts`: WhatsApp, Instagram, Airbnb, lista de eventos e capacidade. Campos vazios (e-mail, razão social, CNPJ) não aparecem no site até serem preenchidos.
@@ -82,7 +82,7 @@ src/
   styles/       design tokens e estilos globais
   pages/        rotas: /, /privacidade/, /termos/, 404, sitemap.xml, robots.txt
 public/_headers cabeçalhos de segurança e cache
-scripts/        servidor local de homologação e gerador das imagens ilustrativas
+scripts/        servidor local de homologação (aplica _headers, Brotli e 404)
 tests/          unit (Vitest) e e2e (Playwright + axe-core)
 docs/           plano, resposta a incidentes
 ```

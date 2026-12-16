@@ -7,14 +7,18 @@
 | Alegreya Sans (pesos 400 e 700) | Huerta Tipográfica, via `@fontsource/alegreya-sans` | SIL Open Font License 1.1 | Sim | Não exigida no site; licença acompanha o pacote |
 
 ## Imagens
-| Ativo | Origem | Licença |
+| Ativo | Origem | Licença / autorização |
 |---|---|---|
-| `src/assets/hero-exemplo.jpg`, `src/assets/sobre-exemplo.jpg`, `src/assets/galeria/exemplo-*.jpg`, `public/og-image.jpg` | Geradas por código neste projeto (`scripts/gerar-fotos-exemplo.mjs`) | Obra própria do projeto, sem restrição |
+| `src/assets/galeria/*.jpg`, `src/assets/abertura.jpg`, `src/assets/sobre.jpg`, `public/og-image.jpg` | Fotos publicadas no Instagram oficial @vistadaserraigarape (carrosséis de 02/12/2026 e 09/12/2026) | De propriedade da Fazenda Vista da Serra. Uso no site autorizado pelo proprietário em 15/12/2026. |
 | `public/favicon.svg` | Desenhado neste projeto | Obra própria do projeto |
 
-**Nenhuma foto do Instagram, do Airbnb ou de bancos de imagem foi usada.** As fotos reais da fazenda devem ser fornecidas pelo proprietário, que precisa ter o direito de uso delas. Se alguma foto for de fotógrafo contratado, confirme no contrato a cessão de direitos para uso no site e, se exigido, adicione o crédito na legenda.
+Critérios aplicados na seleção:
+- Só publicações da própria conta da fazenda. Publicações em colaboração com outras contas (DJs e convidados) ficaram de fora, porque o direito sobre elas é de terceiros.
+- Nenhuma foto com convidados identificáveis, em especial a debutante de uma festa de 15 anos (direito de imagem e LGPD-12). "salao-decorado" e "mesa-posta" foram recortadas para retirar pessoas e o monograma com as iniciais de uma cliente.
+- Metadados EXIF/GPS removidos no processamento.
+- Se alguma foto for de fotógrafo contratado, confirme no contrato a cessão de direitos para uso no site e, se exigido, adicione o crédito.
 
-Logo: a fazenda não forneceu arquivo de logo. O site usa o nome escrito na fonte Alegreya. O avatar do Linktree não foi copiado (IP-02).
+Logo: a fazenda não forneceu arquivo de logo. O site usa o nome escrito na fonte Alegreya.
 
 ## Dependências de código
 Verificado com `npx license-checker-rseidelsohn --production --summary` em 15/12/2026:

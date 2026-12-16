@@ -4,8 +4,8 @@ Data: 15/12/2026. Todas as medições e testes abaixo foram executados nesta dat
 
 ## 1. Resumo
 
-Landing page estática (Astro/SSG) com as seções Início, O espaço, Fotos (galeria com carregamento sob demanda, skeleton e ampliação), Sobre nós e Contato (pedido de orçamento que monta a mensagem e abre o WhatsApp), mais Política de Privacidade, Termos de Uso e 404. Cabeçalhos de segurança, CSP sem `'unsafe-inline'`, consentimento para o mapa do Google, 29 testes unitários e 76 de navegador, Lighthouse mobile 100/100/100/100.
-Ficou de fora: as **fotos reais** (o site usa ilustrações marcadas como "Imagem ilustrativa" até o proprietário enviar as fotos), **logo**, **razão social/CNPJ/nome do encarregado** (não informados), a **publicação em domínio real** (precisa da conta do proprietário) e o **monitoramento de usuários reais** (PERF-25), que exigiria um serviço de terceiros com consentimento.
+Landing page estática (Astro/SSG) com as seções Início, O espaço, Fotos (8 fotos reais do Instagram oficial, com carregamento sob demanda, skeleton e ampliação), Sobre nós e Contato (pedido de orçamento que monta a mensagem e abre o WhatsApp), mais Política de Privacidade, Termos de Uso e 404. Cabeçalhos de segurança, CSP sem `'unsafe-inline'`, consentimento para o mapa do Google, 29 testes unitários e 76 de navegador, Lighthouse mobile: home 98/100/100/100 (LCP 2,3 s), páginas de texto 100/100/100/100.
+Ficou de fora: **logo**, **razão social/CNPJ/nome do encarregado** (não informados), a **publicação em domínio real** (precisa da conta do proprietário) e o **monitoramento de usuários reais** (PERF-25), que exigiria um serviço de terceiros com consentimento.
 
 **Decisão de arquitetura:** o documento pede banco de dados, autenticação, CORS e limite de requisições, mas o site não tem login, painel nem formulário que precise de servidor. Por isso foi feito como site 100% estático. Isso remove por construção as classes de ataque de SQL injection, IDOR, CSRF, sequestro de sessão e força bruta, e é a opção "mais simples e segura" que o próprio documento manda escolher. As regras que dependem de servidor estão como "Não se aplica", com justificativa.
 
@@ -39,7 +39,7 @@ Legenda das evidências: `e2e:` = teste em `tests/e2e/`, `unit:` = `tests/unit/c
 | DES-21 | Atendida | `src/styles/tokens.css` | Marca #23362B, ação #825E27, 9 neutros, erro/aviso/sucesso usados só com esse significado. |
 | DES-22 | Atendida | `tokens.css` | Alegreya + Alegreya Sans; 5 tamanhos; corpo 19px (legendas e rodapé 16px). |
 | DES-23 | Atendida | `tokens.css`, `Icone.astro` | Espaçamento em múltiplos de 4px, raio único 6px, ícones lineares de traço 1,75. |
-| DES-24 | Atendida | `galeria.ts`, `index.astro` | Sem lorem ipsum. Textos só com fatos das fontes oficiais; imagens marcadas "Imagem ilustrativa". |
+| DES-24 | Atendida | `galeria.ts`, `index.astro`, `LICENSES.md` | Sem lorem ipsum. Textos só com fatos das fontes oficiais. Fotos reais do Instagram oficial, com uso autorizado pelo proprietário em 15/12/2026. O campo `exemplo` continua disponível para marcar imagens ilustrativas, se um dia forem usadas. |
 | DES-25 | Atendida | n/a | Sem modo escuro (não pedido). |
 | DES-26 | Atendida | Revisão visual em 360px e 1280px (navegador) | Removidos: uma promessa de serviço sem fonte ("acompanha você do primeiro contato..."), separadores " · " e " — ", raio extra do foco e rótulo duplicado na lista de números. |
 
@@ -70,7 +70,7 @@ Legenda das evidências: `e2e:` = teste em `tests/e2e/`, `unit:` = `tests/unit/c
 ### Performance (PERF)
 | Código | Status | Evidência | Observação |
 |---|---|---|---|
-| PERF-01 | Atendida | `dist/index.html` (`<picture>` com AVIF/WebP, `width`/`height`, `srcset`) | |
+| PERF-01 | Atendida | `dist/index.html` (`<picture>` com AVIF/WebP, `width`/`height`, `srcset`) | Miniaturas recortadas em 3:2 no build e `sizes` com a largura real exibida: o navegador baixa só os pixels que aparecem. |
 | PERF-02 | Atendida | `index.astro` | Imagem principal `loading="eager"` e `fetchpriority="high"`; demais `lazy`. Fotos extras só baixam ao clicar (e2e). |
 | PERF-03 | Não se aplica | n/a | Sem busca nem autocomplete. |
 | PERF-04 | Não se aplica | n/a | Nenhuma ação envia dados ao servidor. |
@@ -144,7 +144,7 @@ Legenda das evidências: `e2e:` = teste em `tests/e2e/`, `unit:` = `tests/unit/c
 | LGPD-09 | Atendida | `/privacidade/` (Seus direitos) | Pedido pelo canal de privacidade, resposta em até 15 dias. |
 | LGPD-10 | Parcial | `/privacidade/` | Existe canal (WhatsApp, ou e-mail se preenchido em `site.ts`), mas o nome do encarregado não foi informado. |
 | LGPD-11 | Atendida (modelo) | `docs/INCIDENTES.md` | Preencher responsáveis. |
-| LGPD-12 | Atendida | `/privacidade/` (Crianças) | O site não coleta dados de crianças; orçamento de 15 anos feito pelos responsáveis. |
+| LGPD-12 | Atendida | `/privacidade/` (Crianças), `LICENSES.md` | O site não coleta dados de crianças; orçamento de 15 anos feito pelos responsáveis. Nenhuma foto mostra convidados identificáveis, em especial a debutante de uma festa de 15 anos. |
 | LGPD-13 | Atendida | `/privacidade/` (transferência internacional) | Cloudflare, Meta, Google e Airbnb listados. |
 
 ### Consumidor (CDC)
@@ -161,7 +161,7 @@ Legenda das evidências: `e2e:` = teste em `tests/e2e/`, `unit:` = `tests/unit/c
 ### Direitos autorais (IP)
 | Código | Status | Evidência | Observação |
 |---|---|---|---|
-| IP-01 | Atendida | `LICENSES.md` | Fontes OFL; imagens são obra própria do projeto. |
+| IP-01 | Atendida | `LICENSES.md` | Fontes OFL. Fotos do Instagram oficial da fazenda, uso autorizado pelo proprietário; publicações em colaboração com outras contas ficaram de fora. |
 | IP-02 | Atendida | n/a | Nenhum logo de terceiros. Nem o avatar do Linktree foi copiado. |
 | IP-03 | Atendida | `LICENSES.md` | Sem GPL/AGPL. LGPL (libvips) e MPL (lightningcss) só no build, não distribuídos. |
 
@@ -250,22 +250,26 @@ Ferramenta: Lighthouse 13.8 (Chrome headless), perfil **mobile**, throttling sim
 | Privacidade | Antes | 98 | 100 | 100 | 66* | 0,9 s | 0,089 | 0 ms | 87 KiB |
 | Privacidade | Depois | 100 | 100 | 100 | 100 | 0,9 s | 0 | 0 ms | 87 KiB |
 | Termos | Depois | 100 | 100 | 100 | 100 | 0,9 s | 0 | 0 ms | 86 KiB |
+| Início com fotos reais | Antes da otimização | 95 | 100 | 100 | 100 | 2,9 s | 0,001 | 0 ms | 545 KiB |
+| Início com fotos reais | Depois (2 rodadas iguais) | 98 | 100 | 100 | 100 | 2,3 s | 0,001 | 0 ms | 415 KiB |
 
 \* "Antes" foi medido no build de desenvolvimento, que tem `noindex` de propósito (homologação). O "depois" é o build de produção (`SITE_ENV=production`).
 
-O que a medição apontou e o que foi feito: o CLS de 0,089 vinha da troca de fonte. As 2 fontes principais passaram a ser pré-carregadas (`Base.astro`), e o CLS caiu para 0. Aviso restante: "CSS bloqueante, ~200 ms". É uma troca consciente: embutir o CSS crítico no HTML exigiria `'unsafe-inline'` ou hashes na CSP, e o desempenho já está em 100. INP não é medido em laboratório; o TBT de 0 ms é o indicador equivalente, e a meta de 200 ms deve ser confirmada com dados reais (PERF-25).
+Com as fotos reais, a medição apontou LCP de 2,9 s (acima da meta). Causas: a foto de abertura era vertical (4:5), exibida num quadro 4:3, com quase metade dos pixels baixados e cortados; as miniaturas também eram verticais cortadas em 3:2; e o `sizes` declarava `100vw` em vez da largura real (tela menos margens), fazendo o celular escolher a versão de 960 px. Correções: abertura recortada em 4:3, miniaturas recortadas em 3:2 no build (`fit="cover"`), AVIF com qualidade 60 e `sizes` com a largura real. Resultado: LCP 2,3 s, 415 KiB. As miniaturas ainda começam a baixar cedo no celular porque o Chrome antecipa imagens `lazy` a menos de ~1.250 px da tela; ficou dentro da meta, então não adicionei JavaScript para controlar isso.
+
+O que a medição apontou na primeira versão: o CLS de 0,089 vinha da troca de fonte. As 2 fontes principais passaram a ser pré-carregadas (`Base.astro`), e o CLS caiu para 0. Aviso restante: "CSS bloqueante, ~200 ms". É uma troca consciente: embutir o CSS crítico no HTML exigiria `'unsafe-inline'` ou hashes na CSP, e o desempenho já está em 100. INP não é medido em laboratório; o TBT de 0 ms é o indicador equivalente, e a meta de 200 ms deve ser confirmada com dados reais (PERF-25).
 
 ## 7. Suposições feitas por falta de informação
 1. **Conteúdo:** os textos usam só fatos do Instagram oficial, do Linktree, do anúncio no Airbnb (capacidade e comodidades informadas pelo anfitrião) e do Google Maps, consultados em 15/12/2026. Não inventei histórico, capacidade de convidados do salão, preços nem depoimentos.
 2. **Cores:** como a marca não foi informada, usei o ouro velho #825E27 (cor de tema do Linktree oficial) como cor de ação e propus o verde-mata #23362B.
 3. **Logo:** não fornecido; o nome é escrito na fonte Alegreya.
-4. **Fotos:** não forneci fotos reais. Baixar as do Instagram exigiria a sua confirmação de direitos, então usei ilustrações próprias marcadas como "Imagem ilustrativa".
+4. **Fotos:** usei as fotos do Instagram oficial depois da sua confirmação de direitos (15/12/2026). Sem login, o Instagram mostra só as publicações recentes; as 8 fotos vêm de dois carrosséis da própria conta. Excluí as que mostram convidados identificáveis e as publicações em colaboração com outras contas.
 5. **Contato:** o canal principal é o WhatsApp (31) 99487-0018, do Linktree oficial. Não há formulário com servidor: a mensagem é montada no navegador e enviada pelo WhatsApp do visitante.
 6. **Hospedagem:** Cloudflare Pages (grátis, uso comercial, sem marca d'água). A Vercel foi descartada porque o plano grátis proíbe uso comercial.
 7. **Canal de privacidade:** o WhatsApp, até ser informado um e-mail específico.
 
 ## 8. O que você precisa fazer
-1. **Fotos reais:** envie as fotos (com direito de uso) e siga "Trocar as imagens ilustrativas" no README. Troque também `public/og-image.jpg`.
+1. **Mais fotos (opcional):** se quiser mais fotos ou versões em alta resolução (as do Instagram têm 1080 px), envie os arquivos originais e siga "Trocar ou adicionar fotos" no README. Se uma foto tiver pessoas, tenha a autorização delas.
 2. **Dados legais:** preencha em `src/content/site.ts` a razão social, o CNPJ e, se houver, um e-mail de privacidade; preencha os responsáveis em `docs/INCIDENTES.md`.
 3. **Revisão jurídica:** Política de Privacidade, Termos de Uso e plano de incidentes são modelos e precisam ser revisados por advogado antes de publicar.
 4. **Publicar:** criar a conta na Cloudflare, conectar o repositório e definir `SITE_URL` e `SITE_ENV` (passo a passo no README). Em domínio próprio, ativar "Always Use HTTPS".
