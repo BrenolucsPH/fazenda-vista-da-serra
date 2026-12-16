@@ -27,7 +27,6 @@
     "@astrojs/check": "^0.9.12",
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.0",
-    "@secretlint/secretlint-rule-preset-recommend": "^13.1.0",
     "@types/node": "^22.20.8",
     "eslint": "^10.17.0",
     "eslint-plugin-astro": "^3.2.3",

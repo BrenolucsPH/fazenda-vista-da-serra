@@ -6,7 +6,19 @@ Landing page da Fazenda Vista da Serra (eventos e hospedagem em Igarapé – MG)
 - Node.js 22 ou mais novo (`.nvmrc`)
 - Google Chrome instalado (usado pelos testes de navegador)
 
-## Rodar no computador
+## Instalar e iniciar com um comando
+```bash
+./iniciar.sh              # instala o que faltar e abre em modo desenvolvimento (http://localhost:4321)
+./iniciar.sh preview      # gera o site final e serve com os mesmos cabeçalhos da hospedagem
+./iniciar.sh verificar    # lint, tipos, testes e build, como antes de publicar
+./iniciar.sh instalar     # só instala
+./iniciar.sh ajuda
+```
+O script confere se o Node.js 22+ está instalado, roda `npm ci` só quando faltam dependências ou o `package-lock.json` mudou e cria o `.env` local na primeira vez. Para usar outra porta: `PORT=4400 ./iniciar.sh preview`.
+
+No Windows, rode pelo **Git Bash**: `bash iniciar.sh`.
+
+## Rodar no computador (passo a passo manual)
 ```bash
 npm ci
 cp .env.example .env          # no Windows: copy .env.example .env
