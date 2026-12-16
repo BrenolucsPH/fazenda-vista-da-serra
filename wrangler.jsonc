@@ -1,0 +1,11 @@
+// Publicação no Cloudflare Workers só com arquivos estáticos (sem código de servidor).
+// O build vai para dist/; o _headers dentro dele aplica os cabeçalhos de segurança.
+{
+  "name": "fazenda-vista-da-serra",
+  "compatibility_date": "2026-12-08",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}
