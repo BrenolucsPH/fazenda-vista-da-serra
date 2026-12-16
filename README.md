@@ -6,6 +6,12 @@ Landing page da Fazenda Vista da Serra (eventos e hospedagem em Igarapé – MG)
 - Node.js 22 ou mais novo (`.nvmrc`)
 - Google Chrome instalado (usado pelos testes de navegador)
 
+## Versões do site
+- `main`: versão original (verde-mata e ouro, Alegreya).
+- `versao-editorial`: versão inspirada no estilo "Steep" (branco, serifa grande, pílulas, cartões flutuantes) com animações suaves.
+
+Para alternar: `git switch versao-editorial` ou `git switch main`, e depois `./iniciar.sh`. As duas versões têm o mesmo conteúdo, segurança e testes.
+
 ## Instalar e iniciar com um comando
 ```bash
 ./iniciar.sh              # instala o que faltar e abre em modo desenvolvimento (http://localhost:4321)

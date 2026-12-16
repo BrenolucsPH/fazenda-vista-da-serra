@@ -3,8 +3,10 @@
 ## Fontes
 | Ativo | Origem | Licença | Uso comercial | Atribuição |
 |---|---|---|---|---|
-| Alegreya (peso 500) | Huerta Tipográfica, via pacote npm `@fontsource/alegreya` | SIL Open Font License 1.1 | Sim | Não exigida no site; licença acompanha o pacote |
-| Alegreya Sans (pesos 400 e 700) | Huerta Tipográfica, via `@fontsource/alegreya-sans` | SIL Open Font License 1.1 | Sim | Não exigida no site; licença acompanha o pacote |
+| Newsreader (peso 400) | Production Type, via pacote npm `@fontsource/newsreader` | SIL Open Font License 1.1 | Sim | Não exigida no site; licença acompanha o pacote |
+| Instrument Sans (variável, pesos 400 a 700) | Instrument, via `@fontsource-variable/instrument-sans` | SIL Open Font License 1.1 | Sim | Não exigida no site; licença acompanha o pacote |
+
+Referência visual da versão editorial: estilo "Steep" publicado no Refero Styles. Foram usadas só ideias de paleta, tipografia e composição; nenhum código, imagem, fonte ou marca do Steep foi copiado. As fontes originais (Signifier e Söhne) são comerciais e foram substituídas pelas acima.
 
 ## Imagens
 | Ativo | Origem | Licença / autorização |

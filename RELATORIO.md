@@ -279,3 +279,48 @@ O que a medição apontou na primeira versão: o CLS de 0,089 vinha da troca de 
 8. **Chaves a trocar:** nenhuma. O projeto não usa chaves e nenhuma foi exposta.
 9. **DNS de e-mail (SPF/DKIM/DMARC):** não necessário, o site não envia e-mail.
 10. **Teste de invasão:** não necessário, não há pagamento.
+
+## 9. Versão editorial (branch `versao-editorial`)
+
+Segunda versão visual, feita a pedido, com o estilo "Steep" (Refero Styles) como referência e animações suaves. O conteúdo, as fotos, a lógica, a segurança e a privacidade são os mesmos da versão do `main`. Só mudam o visual e o movimento.
+
+**Adaptação da referência**
+| Steep | Nesta versão |
+|---|---|
+| Signifier (comercial) e Söhne (comercial) | Newsreader 400 e Instrument Sans variável (ambas OFL) |
+| Canvas branco, cartões #f2f2f3, faixas #fafafb, tinta #17191c | Iguais |
+| Pêssego #fbe1d1 com marrom #5d2a1a, uma vez por página | Usado só no cartão "Peça um orçamento" |
+| Cinza de apoio #777b86 | Trocado por #61656e: o original tem 4,23:1 sobre branco e reprova no AA (A11Y-01) |
+| Colagem de cartões de produto flutuando ao redor do título | Fotos da fazenda e dados reais (capacidade, localização) flutuando ao redor do título |
+| Sombra dos cartões flutuantes com desfoque de 25px | Desfoque de até 8px e opacidade até 12% (DES-04) |
+| Setas "→" nos links e palavra em itálico no título | Não usadas: são marcas típicas de página genérica (DES-26) |
+
+**Movimento**
+- Entrada da página: título, texto e botões sobem em sequência. Os cartões flutuantes assentam vindos de leve rotação. A foto principal abre o recorte sem fade, para ser pintada desde o primeiro quadro e o LCP ser medido de verdade.
+- Ao rolar: paralaxe leve dos cartões da abertura; títulos, cartões e fotos revelados ao entrar na tela; foto do "Sobre nós" que abre o recorte; cabeçalho que ganha fundo e linha.
+- Interação: sublinhado que cresce nos links, fotos que sobem no hover, ampliação de foto e diálogo de cookies que abrem e fecham com fade, troca de foto com fade, menu móvel que se abre suavemente, opções do formulário em pílula.
+- Técnica: só `transform`, `opacity` e `clip-path` (CLS 0). Animações ligadas à rolagem em CSS nativo (`animation-timeline`), sem biblioteca e sem JavaScript. Em navegadores sem suporte, o conteúdo aparece parado e completo.
+- Acessibilidade: com "reduzir movimento" ligado no sistema, nada se move (teste automatizado). Não há movimento contínuo que dure mais de 5 s sem ação da pessoa (WCAG 2.2.2), exceto o brilho do skeleton, que só existe enquanto a imagem carrega.
+
+**Regras afetadas**
+| Código | Status | Observação |
+|---|---|---|
+| DES-21 | Atendida | Marca em tinta #17191c com pêssego; a ação principal é a pílula de tinta, de alto contraste com o branco. |
+| DES-22 | Atendida | 2 famílias, 5 tamanhos (16, 18, 26, 38–64 e 48–88 px). |
+| DES-23 | Parcial | Dois raios: 20px para superfícies (cartões, fotos, campos) e pílula para botões e opções. A referência pedida usa essa dupla como assinatura; um raio único descaracterizaria o estilo. |
+| DES-04 | Atendida | Sombras com desfoque de até 8px e opacidade de até 12%. |
+| DES-07 | Atendida | Opções do formulário em pílula, todas no mesmo estilo neutro; só a escolhida fica preenchida. |
+| UX-14 | Atendida | Respostas em até 450ms; entrada da página em ~1,2 s; tudo respeita `prefers-reduced-motion`. |
+| A11Y-01 | Atendida | Menor contraste de texto 5,22:1 (#61656e sobre #f2f2f3); marrom sobre pêssego 9,27:1; texto secundário no pêssego 5,86:1. |
+| A11Y-05 | Atendida | Teste "com 'reduzir movimento', nada se move" em `tests/e2e/acessibilidade.spec.ts`. |
+
+**Medições** (Lighthouse 13.8, celular, 4G lento simulado, build de produção)
+| Página | Desempenho | Acessib. | Boas práticas | SEO | LCP | CLS | Peso |
+|---|---|---|---|---|---|---|---|
+| Início, 1ª tentativa (foto com fade) | 100 | 100 | 100 | 100 | 0,9 s* | 0 | 357 KiB |
+| Início, final (foto com recorte) | 98–99 | 100 | 100 | 100 | 2,3 s | 0 | 357 KiB |
+| Privacidade | 100 | 100 | 100 | 100 | 0,9 s | 0 | 68 KiB |
+
+\* Valor enganoso: o Chrome ignora elementos com opacidade 0, então o LCP apontou o logo do cabeçalho em vez da foto. A entrada da foto foi trocada para recorte sem fade, e o LCP passou a medir a foto de verdade (2,3 s, dentro da meta de 2,5 s).
+
+**Testes:** 29 unitários e 78 de navegador passam (os mesmos da versão do `main`, mais o teste de "reduzir movimento" em desktop e celular). O axe agora espera as animações de entrada terminarem antes de medir contraste, porque durante o fade o texto está, por definição, semitransparente.
