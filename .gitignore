@@ -1,0 +1,24 @@
+# dependências e build
+node_modules/
+dist/
+.astro/
+
+# variáveis de ambiente (nunca versionar)
+.env
+.env.*
+!.env.example
+!.env.teste
+
+# testes e relatórios
+test-results/
+playwright-report/
+lighthouse/*.html
+coverage/
+
+# sistema
+.DS_Store
+Thumbs.db
+*.log
+
+# ferramentas locais
+.impeccable/

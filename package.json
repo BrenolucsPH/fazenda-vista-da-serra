@@ -1,0 +1,45 @@
+{
+  "name": "fazenda-vista-da-serra",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env node_modules/astro/bin/astro.mjs dev",
+    "build": "node --env-file-if-exists=.env node_modules/astro/bin/astro.mjs build",
+    "build:teste": "node --env-file=.env.teste node_modules/astro/bin/astro.mjs build",
+    "preview": "node scripts/serve.mjs",
+    "check": "node --env-file=.env.teste node_modules/astro/bin/astro.mjs check",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "secrets": "secretlint \"**/*\"",
+    "verify": "npm run lint && npm run check && npm run test && npm run secrets && npm run build:teste && npm run test:e2e",
+    "placeholders": "node scripts/gerar-fotos-exemplo.mjs"
+  },
+  "dependencies": {
+    "@fontsource/alegreya": "^5.3.1",
+    "@fontsource/alegreya-sans": "^5.3.1",
+    "astro": "^7.5.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
+    "@secretlint/secretlint-rule-preset-recommend": "^13.1.0",
+    "@types/node": "^22.20.8",
+    "eslint": "^10.17.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "secretlint": "^14.1.0",
+    "sharp": "^0.35.6",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "css-what": "^8.1.0",
+    "css-select": "^7.0.0"
+  }
+}
